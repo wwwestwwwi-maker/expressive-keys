@@ -105,3 +105,5 @@ build-ipa.sh                 локальная сборка на Mac
 ```
 
 Требуется iOS 17+.
+
+Сборка IPA: GitHub Actions (macOS), готовый файл публикуется в Releases.
