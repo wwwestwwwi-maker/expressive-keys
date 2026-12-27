@@ -1,0 +1,82 @@
+name: ExpressiveKeys
+options:
+  bundleIdPrefix: com.sebastian
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "17.0"
+
+targets:
+  ExpressiveKeys:
+    type: application
+    platform: iOS
+    sources:
+      - ExpressiveKeys
+      - Shared
+    dependencies:
+      - target: ExpressiveKeyboard
+        embed: true
+    info:
+      path: ExpressiveKeys/Info.plist
+      properties:
+        CFBundleDisplayName: Expressive Keys
+        UILaunchStoryboardName: ""
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIStatusBarStyle: UIStatusBarStyleDefault
+    entitlements:
+      path: ExpressiveKeys/ExpressiveKeys.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.sebastian.expressivekeys
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sebastian.expressivekeys
+        MARKETING_VERSION: "0.2.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+
+  ExpressiveKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - ExpressiveKeyboard
+      - Shared
+    info:
+      path: ExpressiveKeyboard/Info.plist
+      properties:
+        CFBundleDisplayName: Expressive Keys
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            IsASCIICapable: false
+            PrefersRightToLeft: false
+            PrimaryLanguage: ru
+            RequestsOpenAccess: true
+    entitlements:
+      path: ExpressiveKeyboard/ExpressiveKeyboard.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.sebastian.expressivekeys
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sebastian.expressivekeys.keyboard
+        MARKETING_VERSION: "0.2.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        GENERATE_INFOPLIST_FILE: NO
+
+schemes:
+  ExpressiveKeys:
+    build:
+      targets:
+        ExpressiveKeys: all
+        ExpressiveKeyboard: all
