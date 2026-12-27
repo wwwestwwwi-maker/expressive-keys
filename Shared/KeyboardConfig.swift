@@ -31,7 +31,7 @@ struct KeyboardConfig: Codable, Equatable {
     /// -1 means "use the corner-style preset"; 0...0.5 is an exact radius factor.
     var cornerRadiusFactor: Double = -1
     var keySpacing: Double = 6
-    var rowSpacing: Double = 7
+    var rowSpacing: Double = 11
     var horizontalMargin: Double = 6
     var fontScale: Double = 1.0
     /// 0 regular, 1 medium, 2 semibold, 3 bold, 4 heavy
@@ -54,7 +54,7 @@ struct KeyboardConfig: Codable, Equatable {
 
     // Custom layouts (each string is one row of keys)
     var customLayoutEnabled: Bool = false
-    var ruRows: [String] = ["йцукенгшщзхъ", "фывапролджэ", "ячсмитьбю"]
+    var ruRows: [String] = ["йцукенгшщзх", "фывапролджэ", "ячсмитьбю"]
     var enRows: [String] = ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
     var symbolRows: [String] = ["1234567890", "-/:;()₽&@\"", ".,?!'"]
     var emojiList: String = "😀 😂 🥰 😍 😎 🤔 😴 🥳 👍 👏 🙏 🔥 ❤️ 💯 🎉 ✨ 🐱 🐶 🍕 ☕ 🚀 🎮 🎧 ⚽ 😅 😭 😡 🤯 👀 💪 🌈 ⭐"
