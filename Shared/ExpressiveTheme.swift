@@ -1,0 +1,270 @@
+import Combine
+import SwiftUI
+import UIKit
+
+// MARK: - Material 3 Expressive palette
+
+/// One expressive colour scheme. Values follow the Material 3 colour roles:
+/// primary / containers for accents, surface roles for backgrounds and keys.
+struct M3Palette: Identifiable, Equatable {
+    let id: String
+    let name: String
+    let shortName: String
+    let primary: UInt32
+    let onPrimary: UInt32
+    let primaryContainer: UInt32
+    let onPrimaryContainer: UInt32
+    let secondaryContainer: UInt32
+    let onSecondaryContainer: UInt32
+    let tertiaryContainer: UInt32
+    let onTertiaryContainer: UInt32
+    let surface: UInt32
+    let surfaceContainer: UInt32
+    let keySurface: UInt32
+    let onSurface: UInt32
+    let outline: UInt32
+    let isDark: Bool
+
+    static let all: [M3Palette] = [
+        M3Palette(
+            id: "violet", name: "Фиолетовый экспресс", shortName: "Фиолет",
+            primary: 0x6750A4, onPrimary: 0xFFFFFF,
+            primaryContainer: 0xEADDFF, onPrimaryContainer: 0x21005D,
+            secondaryContainer: 0xE8DEF8, onSecondaryContainer: 0x1D192B,
+            tertiaryContainer: 0xFFD8E4, onTertiaryContainer: 0x31111D,
+            surface: 0xFEF7FF, surfaceContainer: 0xF3EDF7,
+            keySurface: 0xFFFFFF, onSurface: 0x1D1B20,
+            outline: 0x79747E, isDark: false
+        ),
+        M3Palette(
+            id: "teal", name: "Мятная волна", shortName: "Мята",
+            primary: 0x00696D, onPrimary: 0xFFFFFF,
+            primaryContainer: 0x9CF1F5, onPrimaryContainer: 0x002021,
+            secondaryContainer: 0xCCE8E9, onSecondaryContainer: 0x051F20,
+            tertiaryContainer: 0xD9E2FF, onTertiaryContainer: 0x001945,
+            surface: 0xF4FBFA, surfaceContainer: 0xE6F2F1,
+            keySurface: 0xFFFFFF, onSurface: 0x161D1D,
+            outline: 0x6F7979, isDark: false
+        ),
+        M3Palette(
+            id: "coral", name: "Коралловый поп", shortName: "Коралл",
+            primary: 0xA93E26, onPrimary: 0xFFFFFF,
+            primaryContainer: 0xFFDBD1, onPrimaryContainer: 0x3A0B01,
+            secondaryContainer: 0xFFDBCF, onSecondaryContainer: 0x2C150D,
+            tertiaryContainer: 0xFCE186, onTertiaryContainer: 0x231B00,
+            surface: 0xFFF8F6, surfaceContainer: 0xFCEEE9,
+            keySurface: 0xFFFFFF, onSurface: 0x201A18,
+            outline: 0x85736E, isDark: false
+        ),
+        M3Palette(
+            id: "sunny", name: "Солнечный день", shortName: "Солнце",
+            primary: 0x7A5901, onPrimary: 0xFFFFFF,
+            primaryContainer: 0xFFDF9E, onPrimaryContainer: 0x261A00,
+            secondaryContainer: 0xF2E0BB, onSecondaryContainer: 0x241A04,
+            tertiaryContainer: 0xC7EBC0, onTertiaryContainer: 0x002106,
+            surface: 0xFFFBF2, surfaceContainer: 0xF7EEDD,
+            keySurface: 0xFFFFFF, onSurface: 0x1F1B13,
+            outline: 0x7F7667, isDark: false
+        ),
+        M3Palette(
+            id: "blue", name: "Синий импульс", shortName: "Синий",
+            primary: 0x0B57D0, onPrimary: 0xFFFFFF,
+            primaryContainer: 0xD3E3FD, onPrimaryContainer: 0x041E49,
+            secondaryContainer: 0xC2E7FF, onSecondaryContainer: 0x001D35,
+            tertiaryContainer: 0xE9DDFF, onTertiaryContainer: 0x22005D,
+            surface: 0xF8FAFF, surfaceContainer: 0xEAF0FA,
+            keySurface: 0xFFFFFF, onSurface: 0x191C20,
+            outline: 0x74777F, isDark: false
+        ),
+        M3Palette(
+            id: "dark", name: "Тёмный неон", shortName: "Неон",
+            primary: 0xD0BCFF, onPrimary: 0x381E72,
+            primaryContainer: 0x4F378B, onPrimaryContainer: 0xEADDFF,
+            secondaryContainer: 0x4A4458, onSecondaryContainer: 0xE8DEF8,
+            tertiaryContainer: 0x633B48, onTertiaryContainer: 0xFFD8E4,
+            surface: 0x141218, surfaceContainer: 0x211F26,
+            keySurface: 0x2B2930, onSurface: 0xE6E0E9,
+            outline: 0x938F99, isDark: true
+        )
+    ]
+
+    static func by(id: String) -> M3Palette {
+        all.first(where: { $0.id == id }) ?? all[0]
+    }
+
+    var next: M3Palette {
+        guard let index = Self.all.firstIndex(of: self) else { return Self.all[0] }
+        return Self.all[(index + 1) % Self.all.count]
+    }
+}
+
+// MARK: - Key shape (Material 3 Expressive loves morphing shapes)
+
+enum CornerStyle: String, CaseIterable, Identifiable {
+    case pill
+    case squircle
+    case soft
+    case geometry
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .pill: return "Пилюли"
+        case .squircle: return "Сквиркл"
+        case .soft: return "Мягкие"
+        case .geometry: return "Геометрия"
+        }
+    }
+
+    /// Corner radius as a fraction of the key height.
+    var radiusFactor: CGFloat {
+        switch self {
+        case .pill: return 0.50
+        case .squircle: return 0.34
+        case .soft: return 0.20
+        case .geometry: return 0.08
+        }
+    }
+
+    var next: CornerStyle {
+        let all = CornerStyle.allCases
+        guard let index = all.firstIndex(of: self) else { return .pill }
+        return all[(index + 1) % all.count]
+    }
+}
+
+// MARK: - Colour helpers
+
+extension Color {
+    init(hex: UInt32) {
+        let red = Double((hex >> 16) & 0xFF) / 255.0
+        let green = Double((hex >> 8) & 0xFF) / 255.0
+        let blue = Double(hex & 0xFF) / 255.0
+        self.init(red: red, green: green, blue: blue)
+    }
+}
+
+extension UIColor {
+    convenience init(hex: UInt32) {
+        let red = CGFloat((hex >> 16) & 0xFF) / 255.0
+        let green = CGFloat((hex >> 8) & 0xFF) / 255.0
+        let blue = CGFloat(hex & 0xFF) / 255.0
+        self.init(red: red, green: green, blue: blue, alpha: 1.0)
+    }
+}
+
+// MARK: - Settings shared between the app and the keyboard extension
+//
+// Settings live in an App Group so the host app and the keyboard see the
+// same values. When the IPA is re-signed with a free Apple ID the App Group
+// may stop being shared, so every value is also mirrored into the standard
+// defaults of whichever process wrote it, and reads fall back to that copy.
+// The keyboard can always change theme/shape from its own toolbar, so it
+// stays fully usable even if sharing is broken by signing.
+
+enum KeyboardSettings {
+    static let appGroup = "group.com.sebastian.expressivekeys"
+
+    static var shared: UserDefaults? {
+        UserDefaults(suiteName: appGroup)
+    }
+
+    static func string(_ key: String, default fallback: String) -> String {
+        shared?.string(forKey: key)
+            ?? UserDefaults.standard.string(forKey: key)
+            ?? fallback
+    }
+
+    static func bool(_ key: String, default fallback: Bool) -> Bool {
+        if let value = shared?.object(forKey: key) as? Bool { return value }
+        if let value = UserDefaults.standard.object(forKey: key) as? Bool { return value }
+        return fallback
+    }
+
+    static func double(_ key: String, default fallback: Double) -> Double {
+        if let value = shared?.object(forKey: key) as? Double { return value }
+        if let value = UserDefaults.standard.object(forKey: key) as? Double { return value }
+        return fallback
+    }
+
+    static func set(_ value: Any?, forKey key: String) {
+        shared?.set(value, forKey: key)
+        UserDefaults.standard.set(value, forKey: key)
+    }
+}
+
+struct SettingsSnapshot {
+    var themeID: String
+    var cornerStyle: CornerStyle
+    var keyScale: Double
+    var haptics: Bool
+    var sound: Bool
+    var numberRow: Bool
+    var language: String
+    var autocap: Bool
+    var config: KeyboardConfig
+
+    var basePalette: M3Palette { M3Palette.by(id: themeID) }
+    var palette: M3Palette { config.resolvedPalette(base: basePalette) }
+
+    static func load() -> SettingsSnapshot {
+        SettingsSnapshot(
+            themeID: KeyboardSettings.string("themeID", default: "violet"),
+            cornerStyle: CornerStyle(rawValue: KeyboardSettings.string("cornerStyle", default: "pill")) ?? .pill,
+            keyScale: KeyboardSettings.double("keyScale", default: 1.0),
+            haptics: KeyboardSettings.bool("haptics", default: true),
+            sound: KeyboardSettings.bool("sound", default: false),
+            numberRow: KeyboardSettings.bool("numberRow", default: false),
+            language: KeyboardSettings.string("language", default: "ru"),
+            autocap: KeyboardSettings.bool("autocap", default: true),
+            config: KeyboardSettings.loadConfig()
+        )
+    }
+}
+
+/// Observable settings for the SwiftUI host app; every change is persisted.
+final class SettingsModel: ObservableObject {
+    @Published var themeID: String { didSet { KeyboardSettings.set(themeID, forKey: "themeID") } }
+    @Published var cornerStyle: CornerStyle { didSet { KeyboardSettings.set(cornerStyle.rawValue, forKey: "cornerStyle") } }
+    @Published var keyScale: Double { didSet { KeyboardSettings.set(keyScale, forKey: "keyScale") } }
+    @Published var haptics: Bool { didSet { KeyboardSettings.set(haptics, forKey: "haptics") } }
+    @Published var sound: Bool { didSet { KeyboardSettings.set(sound, forKey: "sound") } }
+    @Published var numberRow: Bool { didSet { KeyboardSettings.set(numberRow, forKey: "numberRow") } }
+    @Published var language: String { didSet { KeyboardSettings.set(language, forKey: "language") } }
+    @Published var autocap: Bool { didSet { KeyboardSettings.set(autocap, forKey: "autocap") } }
+    @Published var config: KeyboardConfig { didSet { KeyboardSettings.saveConfig(config) } }
+    @Published var presets: [SavedPreset] { didSet { KeyboardSettings.savePresets(presets) } }
+
+    init() {
+        let snapshot = SettingsSnapshot.load()
+        themeID = snapshot.themeID
+        cornerStyle = snapshot.cornerStyle
+        keyScale = snapshot.keyScale
+        haptics = snapshot.haptics
+        sound = snapshot.sound
+        numberRow = snapshot.numberRow
+        language = snapshot.language
+        autocap = snapshot.autocap
+        config = snapshot.config
+        presets = KeyboardSettings.loadPresets()
+    }
+
+    var basePalette: M3Palette { M3Palette.by(id: themeID) }
+    var palette: M3Palette { config.resolvedPalette(base: basePalette) }
+
+    func applyPreset(_ preset: SavedPreset) {
+        themeID = preset.themeID
+        cornerStyle = CornerStyle(rawValue: preset.cornerStyleRaw) ?? .pill
+        config = preset.config
+    }
+
+    func resetEverything() {
+        themeID = "violet"
+        cornerStyle = .pill
+        keyScale = 1.0
+        numberRow = false
+        config = KeyboardConfig()
+    }
+
+}
