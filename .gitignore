@@ -1,0 +1,5 @@
+build/
+Payload/
+*.ipa
+ExpressiveKeys.xcodeproj/
+.DS_Store
