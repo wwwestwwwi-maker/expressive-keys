@@ -121,8 +121,8 @@ enum CornerStyle: String, CaseIterable, Identifiable {
     var radiusFactor: CGFloat {
         switch self {
         case .pill: return 0.50
-        case .squircle: return 0.34
-        case .soft: return 0.20
+        case .squircle: return 0.26
+        case .soft: return 0.16
         case .geometry: return 0.08
         }
     }
@@ -211,7 +211,7 @@ struct SettingsSnapshot {
     static func load() -> SettingsSnapshot {
         SettingsSnapshot(
             themeID: KeyboardSettings.string("themeID", default: "violet"),
-            cornerStyle: CornerStyle(rawValue: KeyboardSettings.string("cornerStyle", default: "pill")) ?? .pill,
+            cornerStyle: CornerStyle(rawValue: KeyboardSettings.string("cornerStyle", default: "squircle")) ?? .squircle,
             keyScale: KeyboardSettings.double("keyScale", default: 1.0),
             haptics: KeyboardSettings.bool("haptics", default: true),
             sound: KeyboardSettings.bool("sound", default: false),
@@ -261,7 +261,7 @@ final class SettingsModel: ObservableObject {
 
     func resetEverything() {
         themeID = "violet"
-        cornerStyle = .pill
+        cornerStyle = .squircle
         keyScale = 1.0
         numberRow = false
         config = KeyboardConfig()
