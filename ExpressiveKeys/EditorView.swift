@@ -29,6 +29,7 @@ struct EditorView: View {
                 labelsSection
                 snippetsSection
                 presetsSection
+                syncSection
                 exportSection
             }
             .navigationTitle("Редактор всего")
@@ -182,7 +183,7 @@ struct EditorView: View {
                 }
                 sliderRow("Непрозрачность картинки", $settings.config.backgroundImageOpacity, 0.05...1.0, percent: true)
                 Button("Убрать картинку", role: .destructive) {
-                    KeyboardSettings.set(nil, forKey: KeyboardSettings.backgroundImageKey)
+                    KeyboardSettings.deleteBackgroundImage()
                     settings.config.backgroundImageEnabled = false
                 }
             }
@@ -212,7 +213,7 @@ struct EditorView: View {
             image.draw(in: CGRect(origin: .zero, size: size))
         }
         if let jpeg = resized.jpegData(compressionQuality: 0.72) {
-            KeyboardSettings.set(jpeg, forKey: KeyboardSettings.backgroundImageKey)
+            KeyboardSettings.saveBackgroundImage(jpeg)
             settings.config.backgroundImageEnabled = true
         }
     }
@@ -274,6 +275,7 @@ struct EditorView: View {
 
     private var toolbarSection: some View {
         Section {
+            Toggle("Подсказки символов на клавишах", isOn: $settings.config.showHints)
             Toggle("Панель сверху", isOn: $settings.config.toolbarEnabled)
             if settings.config.toolbarEnabled {
                 Toggle("Кнопка темы 🎨", isOn: $settings.config.showThemeChip)
@@ -367,8 +369,8 @@ struct EditorView: View {
         Section {
             labelField("Подпись пробела", "пусто = Русский / English", $settings.config.spaceLabel)
             labelField("Подпись Enter", "пусто = по контексту (Найти, Готово…)", $settings.config.enterLabel)
-            labelField("Подпись Backspace", "⌫", $settings.config.deleteLabel)
-            labelField("Подпись Shift", "⇧", $settings.config.shiftLabel)
+            labelField("Подпись Backspace", "✕", $settings.config.deleteLabel)
+            labelField("Подпись Shift", "⬆", $settings.config.shiftLabel)
         } header: {
             Text("Подписи клавиш")
         }
@@ -464,6 +466,25 @@ struct EditorView: View {
             Text("Мои темы")
         } footer: {
             Text("Сохраняет тему, форму и все настройки редактора одним пресетом. Свайп влево — удалить.")
+        }
+    }
+
+    // MARK: Sync diagnostics
+
+    private var syncSection: some View {
+        Section {
+            Label(KeyboardSettings.syncDiagnostics, systemImage: "arrow.triangle.2.circlepath")
+                .font(.footnote)
+            Button("Применить настройки к клавиатуре сейчас") {
+                KeyboardSettings.saveConfig(settings.config)
+                KeyboardSettings.set(settings.themeID, forKey: "themeID")
+                KeyboardSettings.set(settings.cornerStyle.rawValue, forKey: "cornerStyle")
+            }
+            .fontWeight(.bold)
+        } header: {
+            Text("Синхронизация с клавиатурой")
+        } footer: {
+            Text("Настройки пишутся в общий контейнер приложения и клавиатуры и подхватываются при следующем открытии клавиатуры. Если контейнер недоступен, подпись IPA срезала App Group — переустанови IPA тем же способом, что ставил, и открой это приложение один раз.")
         }
     }
 
