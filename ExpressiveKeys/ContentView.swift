@@ -508,7 +508,7 @@ struct ContentView: View {
     }
 
     private var footer: some View {
-        Text("Expressive Keys 1.0 · Material 3 Expressive · сделано с нуля на SwiftUI + UIKit")
+        Text("Expressive Keys 1.0.1 · Material 3 Expressive · сделано с нуля на SwiftUI + UIKit")
             .font(.system(size: 13, weight: .medium, design: .rounded))
             .foregroundStyle(Color(hex: palette.onSurface).opacity(0.5))
             .frame(maxWidth: .infinity, alignment: .center)
