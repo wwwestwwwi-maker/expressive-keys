@@ -203,18 +203,15 @@ struct ContentView: View {
                 [".", ",", "?", "!", "'", "#", "+", "=", "*", "%"]
             ]
         }
-        if settings.language == "ru" {
-            return [
-                ["й", "ц", "у", "к", "е", "н", "г", "ш", "щ", "з", "х"],
-                ["ф", "ы", "в", "а", "п", "р", "о", "л", "д", "ж", "э"],
-                ["я", "ч", "с", "м", "и", "т", "ь", "б", "ю"]
-            ]
+        return LanguageLayout.by(id: settings.language).rows.map { row in
+            row.map { String($0) }
         }
-        return [
-            ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
-            ["a", "s", "d", "f", "g", "h", "j", "k", "l"],
-            ["z", "x", "c", "v", "b", "n", "m"]
-        ]
+    }
+
+    private var nextLanguageID: String {
+        let enabled = LanguageLayout.enabled(from: settings.config.enabledLanguages)
+        let current = enabled.firstIndex(where: { $0.id == settings.language }) ?? 0
+        return enabled[(current + 1) % enabled.count].id
     }
 
     private var previewKeyboard: some View {
@@ -249,12 +246,12 @@ struct ContentView: View {
                 previewFunctionKey(previewSymbols ? "АБВ" : "?123", width: 52) {
                     previewSymbols.toggle()
                 }
-                previewFunctionKey(settings.language == "ru" ? "EN" : "RU", width: 48) {
+                previewFunctionKey(nextLanguageID.uppercased(), width: 48) {
                     withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                        settings.language = settings.language == "ru" ? "en" : "ru"
+                        settings.language = nextLanguageID
                     }
                 }
-                previewKey(settings.language == "ru" ? "Русский" : "English") {
+                previewKey(LanguageLayout.by(id: settings.language).nativeName) {
                     testText += " "
                 }
                 previewSymbolKey("return", width: 56,
@@ -511,7 +508,7 @@ struct ContentView: View {
     }
 
     private var footer: some View {
-        Text("Expressive Keys 0.6 · Material 3 Expressive · сделано с нуля на SwiftUI + UIKit")
+        Text("Expressive Keys 0.7 · Material 3 Expressive · сделано с нуля на SwiftUI + UIKit")
             .font(.system(size: 13, weight: .medium, design: .rounded))
             .foregroundStyle(Color(hex: palette.onSurface).opacity(0.5))
             .frame(maxWidth: .infinity, alignment: .center)
