@@ -55,6 +55,7 @@ final class KeyboardViewController: UIInputViewController {
         var isPill: Bool = false
         var hint: String? = nil
         var radiusOverride: Double? = nil
+        var symbol: String? = nil
     }
 
     // MARK: State
@@ -125,6 +126,9 @@ final class KeyboardViewController: UIInputViewController {
         // Only refresh the return key label here; rebuilding mid-gesture
         // (e.g. while Backspace repeats) would cancel the touch.
         enterButton?.setTitle(enterTitle, for: .normal)
+        enterButton?.setImage(enterTitle.isEmpty
+            ? UIImage(systemName: "return", withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold))
+            : nil, for: .normal)
     }
 
     // MARK: Building the keyboard
@@ -190,11 +194,11 @@ final class KeyboardViewController: UIInputViewController {
                                  accessibilityLabel: "Сменить тему"))
         }
         if config.showShapeChip {
-            specs.append(KeySpec(title: "◐ \(settings.cornerStyle.title)", action: .cycleShape, units: 1.9, style: .toolbar,
+            specs.append(KeySpec(title: settings.cornerStyle.title, action: .cycleShape, units: 1.9, style: .toolbar,
                                  accessibilityLabel: "Сменить форму клавиш"))
         }
         if config.showPasteChip && hasFullAccess {
-            specs.append(KeySpec(title: "📋 Вставить", action: .paste, units: 1.8, style: .toolbar,
+            specs.append(KeySpec(title: "Вставить", action: .paste, units: 1.8, style: .toolbar,
                                  accessibilityLabel: "Вставить из буфера обмена"))
         } else if config.showEmojiButton {
             specs.append(KeySpec(title: "😀 Эмодзи", action: .layer(.emoji), units: 1.8, style: .toolbar,
@@ -350,25 +354,25 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func shiftSpec() -> KeySpec {
-        let title: String
-        switch shiftState {
-        case .off: title = config.shiftLabel.isEmpty ? "⬆" : config.shiftLabel
-        case .on: title = "⬆"
-        case .capsLock: title = "⇪"
-        }
+        let custom = config.shiftLabel
+        let hasCustom = !custom.isEmpty && custom != "⬆" && custom != "⇧"
         return KeySpec(
-            title: title,
+            title: hasCustom ? custom : "",
             action: .shift,
             units: 1.4,
             style: .accent,
             accessibilityLabel: shiftState == .capsLock ? "Caps Lock включён" : "Shift",
-            radiusOverride: 0.34
+            radiusOverride: 0.34,
+            symbol: hasCustom ? nil : (shiftState == .capsLock ? "capslock.fill" : "arrow.up")
         )
     }
 
     private func deleteSpec() -> KeySpec {
-        KeySpec(title: config.deleteLabel.isEmpty ? "✕" : config.deleteLabel, action: .delete, units: 1.4, style: .function,
-                accessibilityLabel: "Стереть", radiusOverride: 0.34)
+        let custom = config.deleteLabel
+        let hasCustom = !custom.isEmpty && custom != "✕" && custom != "⌫"
+        return KeySpec(title: hasCustom ? custom : "", action: .delete, units: 1.4, style: .function,
+                accessibilityLabel: "Стереть", radiusOverride: 0.34,
+                symbol: hasCustom ? nil : "delete.left")
     }
 
     private func bottomRow(leftTitle: String, leftLayer: Layer) -> [KeySpec] {
@@ -376,12 +380,12 @@ final class KeyboardViewController: UIInputViewController {
             KeySpec(title: leftTitle, action: .layer(leftLayer), units: 1.4, style: .function)
         ]
         if needsInputModeSwitchKey && config.showGlobeButton {
-            row.append(KeySpec(title: "🌐", action: .globe, units: 1.0, style: .function,
-                               accessibilityLabel: "Следующая клавиатура"))
+            row.append(KeySpec(title: "", action: .globe, units: 1.0, style: .function,
+                               accessibilityLabel: "Следующая клавиатура", symbol: "globe"))
         }
         if layer != .emoji && config.showEmojiButton {
-            row.append(KeySpec(title: "😀", action: .layer(.emoji), units: 1.0, style: .function,
-                               accessibilityLabel: "Панель эмодзи"))
+            row.append(KeySpec(title: "", action: .layer(.emoji), units: 1.0, style: .function,
+                               accessibilityLabel: "Панель эмодзи", symbol: "face.smiling"))
         }
         row.append(KeySpec(
             title: config.spaceLabel.isEmpty ? (language == "ru" ? "Русский" : "English") : config.spaceLabel,
@@ -395,7 +399,8 @@ final class KeyboardViewController: UIInputViewController {
                                alternate: ",", isPill: true))
         }
         row.append(KeySpec(title: enterTitle, action: .enter, units: 1.5, style: .mint,
-                           accessibilityLabel: "Ввод", radiusOverride: 0.34))
+                           accessibilityLabel: "Ввод", radiusOverride: 0.34,
+                           symbol: enterTitle.isEmpty ? "return" : nil))
         return row
     }
 
@@ -409,7 +414,7 @@ final class KeyboardViewController: UIInputViewController {
         case .next: return "Далее"
         case .join: return "Войти"
         case .route: return "Маршрут"
-        default: return "↵"
+        default: return ""
         }
     }
 
@@ -418,6 +423,10 @@ final class KeyboardViewController: UIInputViewController {
     private func makeButton(spec: KeySpec, isToolbar: Bool) -> KeyButton {
         let button = KeyButton(type: .custom)
         button.setTitle(spec.title, for: .normal)
+        if let symbol = spec.symbol {
+            button.setImage(UIImage(systemName: symbol,
+                withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)), for: .normal)
+        }
         button.accessibilityLabel = spec.accessibilityLabel ?? spec.title
 
         let isEmoji = layer == .emoji && !isToolbar
@@ -463,6 +472,7 @@ final class KeyboardViewController: UIInputViewController {
             button.setTitleColor(UIColor(hex: palette.onPrimary), for: .normal)
             button.setTitleColor(UIColor(hex: palette.onPrimaryContainer), for: .highlighted)
         }
+        button.tintColor = button.titleColor(for: .normal)
         button.backgroundColor = button.normalColor
         button.alpha = CGFloat(config.keyOpacity)
         button.pressScale = CGFloat(config.pressScale)
