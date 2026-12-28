@@ -391,6 +391,7 @@ final class KeyboardViewController: UIInputViewController {
             title: config.spaceLabel.isEmpty ? (language == "ru" ? "Русский" : "English") : config.spaceLabel,
             action: .space,
             units: 4.2,
+            style: .function,
             accessibilityLabel: "Пробел",
             isPill: true
         ))
@@ -428,6 +429,12 @@ final class KeyboardViewController: UIInputViewController {
                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)), for: .normal)
         }
         button.accessibilityLabel = spec.accessibilityLabel ?? spec.title
+        // keyboardKey trait keeps iOS "Button Shapes" accessibility from
+        // underlining every key title.
+        button.accessibilityTraits = .keyboardKey
+        button.titleLabel?.adjustsFontSizeToFitWidth = true
+        button.titleLabel?.minimumScaleFactor = 0.65
+        button.titleLabel?.lineBreakMode = .byClipping
 
         let isEmoji = layer == .emoji && !isToolbar
         let fontSize: CGFloat
