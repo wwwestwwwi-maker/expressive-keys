@@ -56,7 +56,7 @@ struct KeyboardConfig: Codable, Equatable {
 
     // Custom layouts (each string is one row of keys)
     var customLayoutEnabled: Bool = false
-    var ruRows: [String] = ["йцукенгшщзх", "фывапролджэ", "ячсмитьбю"]
+    var ruRows: [String] = ["йцукенгшщз", "фывапролдж", "ячсмитьбю"]
     var enRows: [String] = ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
     var symbolRows: [String] = ["1234567890", "-/:;()₽&@\"", ".,?!'"]
     var emojiList: String = "😀 😂 🥰 😍 😎 🤔 😴 🥳 👍 👏 🙏 🔥 ❤️ 💯 🎉 ✨ 🐱 🐶 🍕 ☕ 🚀 🎮 🎧 ⚽ 😅 😭 😡 🤯 👀 💪 🌈 ⭐"
@@ -289,7 +289,7 @@ struct LanguageLayout: Identifiable {
 
     static let all: [LanguageLayout] = [
         LanguageLayout(id: "ru", name: "Русский", nativeName: "Русский",
-                       rows: ["йцукенгшщзх", "фывапролджэ", "ячсмитьбю"]),
+                       rows: ["йцукенгшщз", "фывапролдж", "ячсмитьбю"]),
         LanguageLayout(id: "en", name: "English", nativeName: "English",
                        rows: ["qwertyuiop", "asdfghjkl", "zxcvbnm"]),
         LanguageLayout(id: "uk", name: "Українська", nativeName: "Українська",
