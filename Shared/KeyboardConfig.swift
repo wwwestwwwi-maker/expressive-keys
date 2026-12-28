@@ -30,7 +30,7 @@ struct KeyboardConfig: Codable, Equatable {
     // Shape and geometry
     /// -1 means "use the corner-style preset"; 0...0.5 is an exact radius factor.
     var cornerRadiusFactor: Double = -1
-    var keySpacing: Double = 3.5
+    var keySpacing: Double = 2
     var rowSpacing: Double = 8
     var horizontalMargin: Double = 5
     var fontScale: Double = 1.0
@@ -56,7 +56,7 @@ struct KeyboardConfig: Codable, Equatable {
 
     // Custom layouts (each string is one row of keys)
     var customLayoutEnabled: Bool = false
-    var ruRows: [String] = ["йцукенгшщз", "фывапролдж", "ячсмитьбю"]
+    var ruRows: [String] = ["йцукенгшщзх", "фывапролджэ", "ячсмитьбю"]
     var enRows: [String] = ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
     var symbolRows: [String] = ["1234567890", "-/:;()₽&@\"", ".,?!'"]
     var emojiList: String = "😀 😂 🥰 😍 😎 🤔 😴 🥳 👍 👏 🙏 🔥 ❤️ 💯 🎉 ✨ 🐱 🐶 🍕 ☕ 🚀 🎮 🎧 ⚽ 😅 😭 😡 🤯 👀 💪 🌈 ⭐"
@@ -289,7 +289,7 @@ struct LanguageLayout: Identifiable {
 
     static let all: [LanguageLayout] = [
         LanguageLayout(id: "ru", name: "Русский", nativeName: "Русский",
-                       rows: ["йцукенгшщз", "фывапролдж", "ячсмитьбю"]),
+                       rows: ["йцукенгшщзх", "фывапролджэ", "ячсмитьбю"]),
         LanguageLayout(id: "en", name: "English", nativeName: "English",
                        rows: ["qwertyuiop", "asdfghjkl", "zxcvbnm"]),
         LanguageLayout(id: "uk", name: "Українська", nativeName: "Українська",
