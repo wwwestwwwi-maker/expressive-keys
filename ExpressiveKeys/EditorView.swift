@@ -279,12 +279,12 @@ struct EditorView: View {
             Toggle("Панель сверху", isOn: $settings.config.toolbarEnabled)
             if settings.config.toolbarEnabled {
                 Toggle("Кнопка темы 🎨", isOn: $settings.config.showThemeChip)
-                Toggle("Кнопка формы ◐", isOn: $settings.config.showShapeChip)
+                Toggle("Кнопка формы клавиш", isOn: $settings.config.showShapeChip)
                 Toggle("Кнопка «Вставить»", isOn: $settings.config.showPasteChip)
                 Toggle("Кнопка языка", isOn: $settings.config.showLanguageChip)
             }
             Toggle("Кнопка эмодзи 😀", isOn: $settings.config.showEmojiButton)
-            Toggle("Кнопка глобуса 🌐", isOn: $settings.config.showGlobeButton)
+            Toggle("Кнопка глобуса", isOn: $settings.config.showGlobeButton)
             Toggle("Ряд цифр сверху", isOn: $settings.numberRow)
             Toggle("Вибрация", isOn: $settings.haptics)
             if settings.haptics {
@@ -369,8 +369,8 @@ struct EditorView: View {
         Section {
             labelField("Подпись пробела", "пусто = Русский / English", $settings.config.spaceLabel)
             labelField("Подпись Enter", "пусто = по контексту (Найти, Готово…)", $settings.config.enterLabel)
-            labelField("Подпись Backspace", "✕", $settings.config.deleteLabel)
-            labelField("Подпись Shift", "⬆", $settings.config.shiftLabel)
+            labelField("Подпись Backspace (пусто — иконка)", "", $settings.config.deleteLabel)
+            labelField("Подпись Shift (пусто — иконка)", "", $settings.config.shiftLabel)
         } header: {
             Text("Подписи клавиш")
         }
