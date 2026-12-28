@@ -222,7 +222,8 @@ struct ContentView: View {
             ForEach(Array(previewRows.enumerated()), id: \.offset) { index, row in
                 HStack(spacing: CGFloat(settings.config.keySpacing)) {
                     if index == 2 && !previewSymbols {
-                        previewFunctionKey(previewShift ? "⇪" : "⬆", width: 44) {
+                        previewSymbolKey(previewShift ? "capslock.fill" : "arrow.up", width: 48,
+                                         background: palette.primary, foreground: palette.onPrimary) {
                             previewShift.toggle()
                         }
                     }
@@ -234,7 +235,9 @@ struct ContentView: View {
                         }
                     }
                     if index == 2 {
-                        previewFunctionKey("✕", width: 44) {
+                        previewSymbolKey("delete.left", width: 48,
+                                         background: palette.secondaryContainer,
+                                         foreground: palette.onSecondaryContainer) {
                             if !testText.isEmpty { testText.removeLast() }
                         }
                     }
@@ -254,7 +257,9 @@ struct ContentView: View {
                 previewKey(settings.language == "ru" ? "Русский" : "English") {
                     testText += " "
                 }
-                previewFunctionKey("↵", width: 56) {
+                previewSymbolKey("return", width: 56,
+                                 background: palette.tertiaryContainer,
+                                 foreground: palette.onTertiaryContainer) {
                     testText += "\n"
                 }
             }
@@ -283,7 +288,22 @@ struct ContentView: View {
                 .frame(width: width)
                 .frame(height: 48 * CGFloat(settings.keyScale))
                 .background(Color(hex: palette.secondaryContainer))
-                .clipShape(RoundedRectangle(cornerRadius: 48 * CGFloat(settings.keyScale) * (settings.config.cornerRadiusFactor >= 0 ? CGFloat(settings.config.cornerRadiusFactor) : settings.cornerStyle.radiusFactor), style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 48 * CGFloat(settings.keyScale) * 0.34, style: .continuous))
+        }
+        .buttonStyle(PressableButtonStyle())
+    }
+
+    private func previewSymbolKey(_ symbol: String, width: CGFloat,
+                                  background: UInt32, foreground: UInt32,
+                                  action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Color(hex: foreground))
+                .frame(width: width)
+                .frame(height: 48 * CGFloat(settings.keyScale))
+                .background(Color(hex: background))
+                .clipShape(RoundedRectangle(cornerRadius: 48 * CGFloat(settings.keyScale) * 0.34, style: .continuous))
         }
         .buttonStyle(PressableButtonStyle())
     }
@@ -491,7 +511,7 @@ struct ContentView: View {
     }
 
     private var footer: some View {
-        Text("Expressive Keys 0.4 · Material 3 Expressive · сделано с нуля на SwiftUI + UIKit")
+        Text("Expressive Keys 0.5 · Material 3 Expressive · сделано с нуля на SwiftUI + UIKit")
             .font(.system(size: 13, weight: .medium, design: .rounded))
             .foregroundStyle(Color(hex: palette.onSurface).opacity(0.5))
             .frame(maxWidth: .infinity, alignment: .center)
