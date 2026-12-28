@@ -38,53 +38,53 @@ struct M3Palette: Identifiable, Equatable {
         ),
         M3Palette(
             id: "violet", name: "Фиолетовый экспресс", shortName: "Фиолет",
-            primary: 0x6750A4, onPrimary: 0xFFFFFF,
-            primaryContainer: 0xEADDFF, onPrimaryContainer: 0x21005D,
-            secondaryContainer: 0xE8DEF8, onSecondaryContainer: 0x1D192B,
-            tertiaryContainer: 0xFFD8E4, onTertiaryContainer: 0x31111D,
-            surface: 0xFEF7FF, surfaceContainer: 0xF3EDF7,
-            keySurface: 0xFFFFFF, onSurface: 0x1D1B20,
-            outline: 0x79747E, isDark: false
+            primary: 0xD0BCFF, onPrimary: 0x381E72,
+            primaryContainer: 0x4F378B, onPrimaryContainer: 0xEADDFF,
+            secondaryContainer: 0x4A4458, onSecondaryContainer: 0xE8DEF8,
+            tertiaryContainer: 0x633B48, onTertiaryContainer: 0xFFD8E4,
+            surface: 0x141218, surfaceContainer: 0x211F26,
+            keySurface: 0x2B2930, onSurface: 0xE6E0E9,
+            outline: 0x938F99, isDark: true
         ),
         M3Palette(
             id: "teal", name: "Мятная волна", shortName: "Мята",
-            primary: 0x00696D, onPrimary: 0xFFFFFF,
-            primaryContainer: 0x9CF1F5, onPrimaryContainer: 0x002021,
-            secondaryContainer: 0xCCE8E9, onSecondaryContainer: 0x051F20,
-            tertiaryContainer: 0xD9E2FF, onTertiaryContainer: 0x001945,
-            surface: 0xF4FBFA, surfaceContainer: 0xE6F2F1,
-            keySurface: 0xFFFFFF, onSurface: 0x161D1D,
-            outline: 0x6F7979, isDark: false
+            primary: 0x4FD8E0, onPrimary: 0x00363A,
+            primaryContainer: 0x004F54, onPrimaryContainer: 0x9CF1F5,
+            secondaryContainer: 0x334B4C, onSecondaryContainer: 0xCCE8E9,
+            tertiaryContainer: 0x2F4A66, onTertiaryContainer: 0xD9E2FF,
+            surface: 0x0E1515, surfaceContainer: 0x1A2424,
+            keySurface: 0x263333, onSurface: 0xDDE8E8,
+            outline: 0x7A8A8A, isDark: true
         ),
         M3Palette(
             id: "coral", name: "Коралловый поп", shortName: "Коралл",
-            primary: 0xA93E26, onPrimary: 0xFFFFFF,
-            primaryContainer: 0xFFDBD1, onPrimaryContainer: 0x3A0B01,
-            secondaryContainer: 0xFFDBCF, onSecondaryContainer: 0x2C150D,
-            tertiaryContainer: 0xFCE186, onTertiaryContainer: 0x231B00,
-            surface: 0xFFF8F6, surfaceContainer: 0xFCEEE9,
-            keySurface: 0xFFFFFF, onSurface: 0x201A18,
-            outline: 0x85736E, isDark: false
+            primary: 0xFFB59D, onPrimary: 0x5C1A00,
+            primaryContainer: 0x7A2E18, onPrimaryContainer: 0xFFDBCF,
+            secondaryContainer: 0x5A3A32, onSecondaryContainer: 0xFFDBCF,
+            tertiaryContainer: 0x5C4A1F, onTertiaryContainer: 0xFCE186,
+            surface: 0x171210, surfaceContainer: 0x241C19,
+            keySurface: 0x332723, onSurface: 0xF2E2DC,
+            outline: 0x9A857C, isDark: true
         ),
         M3Palette(
             id: "sunny", name: "Солнечный день", shortName: "Солнце",
-            primary: 0x7A5901, onPrimary: 0xFFFFFF,
-            primaryContainer: 0xFFDF9E, onPrimaryContainer: 0x261A00,
-            secondaryContainer: 0xF2E0BB, onSecondaryContainer: 0x241A04,
-            tertiaryContainer: 0xC7EBC0, onTertiaryContainer: 0x002106,
-            surface: 0xFFFBF2, surfaceContainer: 0xF7EEDD,
-            keySurface: 0xFFFFFF, onSurface: 0x1F1B13,
-            outline: 0x7F7667, isDark: false
+            primary: 0xF2C94C, onPrimary: 0x3A2E00,
+            primaryContainer: 0x5C4A00, onPrimaryContainer: 0xFFDF9E,
+            secondaryContainer: 0x4A4230, onSecondaryContainer: 0xF2E0BB,
+            tertiaryContainer: 0x334D2E, onTertiaryContainer: 0xC7EBC0,
+            surface: 0x15130C, surfaceContainer: 0x221F16,
+            keySurface: 0x2F2B1E, onSurface: 0xECE5D3,
+            outline: 0x948B74, isDark: true
         ),
         M3Palette(
             id: "blue", name: "Синий импульс", shortName: "Синий",
-            primary: 0x0B57D0, onPrimary: 0xFFFFFF,
-            primaryContainer: 0xD3E3FD, onPrimaryContainer: 0x041E49,
-            secondaryContainer: 0xC2E7FF, onSecondaryContainer: 0x001D35,
-            tertiaryContainer: 0xE9DDFF, onTertiaryContainer: 0x22005D,
-            surface: 0xF8FAFF, surfaceContainer: 0xEAF0FA,
-            keySurface: 0xFFFFFF, onSurface: 0x191C20,
-            outline: 0x74777F, isDark: false
+            primary: 0xA8C7FA, onPrimary: 0x062E6F,
+            primaryContainer: 0x0842A0, onPrimaryContainer: 0xD3E3FD,
+            secondaryContainer: 0x3A4757, onSecondaryContainer: 0xC2E7FF,
+            tertiaryContainer: 0x4A3A66, onTertiaryContainer: 0xE9DDFF,
+            surface: 0x0F141C, surfaceContainer: 0x1B2432,
+            keySurface: 0x273242, onSurface: 0xDCE6F2,
+            outline: 0x7E8CA0, isDark: true
         ),
         M3Palette(
             id: "dark", name: "Тёмный неон", shortName: "Неон",
