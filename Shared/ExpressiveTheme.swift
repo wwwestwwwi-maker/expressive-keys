@@ -317,8 +317,8 @@ final class SettingsModel: ObservableObject {
         config.toolbarEnabled = false
         config.showHints = true
         config.useCustomColors = false
-        config.deleteLabel = "✕"
-        config.shiftLabel = "⬆"
+        config.deleteLabel = ""
+        config.shiftLabel = ""
         config.fontWeightRaw = 1
         config.keySpacing = 5
         config.rowSpacing = 8
