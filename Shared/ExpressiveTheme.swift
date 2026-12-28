@@ -304,6 +304,16 @@ final class SettingsModel: ObservableObject {
         config = snapshot.config
         presets = KeyboardSettings.loadPresets()
         migrateToV04IfNeeded()
+        migrateToV10IfNeeded()
+    }
+
+    private func migrateToV10IfNeeded() {
+        let flag = "v10Migrated"
+        guard !UserDefaults.standard.bool(forKey: flag) else { return }
+        UserDefaults.standard.set(true, forKey: flag)
+        config.showEmojiButton = true
+        config.showGlobeButton = true
+        KeyboardSettings.saveConfig(config)
     }
 
     /// One-time migration to the Material 3 Dark design: saved settings from
