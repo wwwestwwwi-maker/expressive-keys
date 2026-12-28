@@ -42,6 +42,7 @@ struct EditorView: View {
                 }
             }
             .tint(Color(hex: palette.primary))
+            .preferredColorScheme(palette.isDark ? .dark : .light)
         }
     }
 
