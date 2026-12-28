@@ -125,7 +125,7 @@ final class KeyboardViewController: UIInputViewController {
         super.textDidChange(textInput)
         // Only refresh the return key label here; rebuilding mid-gesture
         // (e.g. while Backspace repeats) would cancel the touch.
-        enterButton?.setTitle(enterTitle, for: .normal)
+        enterButton?.keyLabel.text = enterTitle
         enterButton?.setImage(enterTitle.isEmpty
             ? UIImage(systemName: "return", withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold))
             : nil, for: .normal)
@@ -415,7 +415,7 @@ final class KeyboardViewController: UIInputViewController {
 
     private func makeButton(spec: KeySpec, isToolbar: Bool) -> KeyButton {
         let button = KeyButton(type: .custom)
-        button.setTitle(spec.title, for: .normal)
+        button.keyLabel.text = spec.title
         if let symbol = spec.symbol {
             button.setImage(UIImage(systemName: symbol,
                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)), for: .normal)
@@ -424,9 +424,6 @@ final class KeyboardViewController: UIInputViewController {
         // keyboardKey trait keeps iOS "Button Shapes" accessibility from
         // underlining every key title.
         button.accessibilityTraits = .keyboardKey
-        button.titleLabel?.adjustsFontSizeToFitWidth = true
-        button.titleLabel?.minimumScaleFactor = 0.65
-        button.titleLabel?.lineBreakMode = .byClipping
 
         let isEmoji = layer == .emoji && !isToolbar
         let fontSize: CGFloat
@@ -439,39 +436,37 @@ final class KeyboardViewController: UIInputViewController {
         } else {
             fontSize = 16
         }
-        button.titleLabel?.font = roundedFont(size: fontSize * CGFloat(config.fontScale), weight: config.fontWeight)
-        button.titleLabel?.adjustsFontSizeToFitWidth = true
-        button.titleLabel?.minimumScaleFactor = 0.55
-        button.titleLabel?.lineBreakMode = .byClipping
+        button.keyLabel.font = roundedFont(size: fontSize * CGFloat(config.fontScale), weight: config.fontWeight)
 
         switch spec.style {
         case .normal:
             button.normalColor = UIColor(hex: palette.keySurface)
             button.pressedColor = UIColor(hex: palette.primaryContainer)
-            button.setTitleColor(UIColor(hex: palette.onSurface), for: .normal)
-            button.setTitleColor(UIColor(hex: palette.onPrimaryContainer), for: .highlighted)
+            button.normalTitleColor = UIColor(hex: palette.onSurface)
+            button.pressedTitleColor = UIColor(hex: palette.onPrimaryContainer)
         case .function:
             button.normalColor = UIColor(hex: palette.secondaryContainer)
             button.pressedColor = UIColor(hex: palette.primaryContainer)
-            button.setTitleColor(UIColor(hex: palette.onSecondaryContainer), for: .normal)
-            button.setTitleColor(UIColor(hex: palette.onPrimaryContainer), for: .highlighted)
+            button.normalTitleColor = UIColor(hex: palette.onSecondaryContainer)
+            button.pressedTitleColor = UIColor(hex: palette.onPrimaryContainer)
         case .toolbar:
             button.normalColor = .clear
             button.pressedColor = UIColor(hex: palette.primaryContainer)
-            button.setTitleColor(UIColor(hex: palette.onSurface), for: .normal)
-            button.setTitleColor(UIColor(hex: palette.onPrimaryContainer), for: .highlighted)
+            button.normalTitleColor = UIColor(hex: palette.onSurface)
+            button.pressedTitleColor = UIColor(hex: palette.onPrimaryContainer)
         case .mint:
             button.normalColor = UIColor(hex: palette.tertiaryContainer)
             button.pressedColor = UIColor(hex: palette.primaryContainer)
-            button.setTitleColor(UIColor(hex: palette.onTertiaryContainer), for: .normal)
-            button.setTitleColor(UIColor(hex: palette.onPrimaryContainer), for: .highlighted)
+            button.normalTitleColor = UIColor(hex: palette.onTertiaryContainer)
+            button.pressedTitleColor = UIColor(hex: palette.onPrimaryContainer)
         case .accent:
             button.normalColor = UIColor(hex: palette.primary)
             button.pressedColor = UIColor(hex: palette.primaryContainer)
-            button.setTitleColor(UIColor(hex: palette.onPrimary), for: .normal)
-            button.setTitleColor(UIColor(hex: palette.onPrimaryContainer), for: .highlighted)
+            button.normalTitleColor = UIColor(hex: palette.onPrimary)
+            button.pressedTitleColor = UIColor(hex: palette.onPrimaryContainer)
         }
-        button.tintColor = button.titleColor(for: .normal)
+        button.tintColor = button.normalTitleColor
+        button.keyLabel.textColor = button.normalTitleColor
         button.backgroundColor = button.normalColor
         button.alpha = CGFloat(config.keyOpacity)
         button.pressScale = CGFloat(config.pressScale)
@@ -797,10 +792,15 @@ final class KeyButton: UIButton {
     var pressedColor: UIColor = .systemGray5
     var pressScale: CGFloat = 0.92
     let hintLabel = UILabel()
+    let keyLabel = UILabel()
+    var normalTitleColor: UIColor = .label
+    var pressedTitleColor: UIColor = .label
 
     override var isHighlighted: Bool {
         didSet {
             backgroundColor = isHighlighted ? pressedColor : normalColor
+            keyLabel.textColor = isHighlighted ? pressedTitleColor : normalTitleColor
+            tintColor = isHighlighted ? pressedTitleColor : normalTitleColor
             let scale: CGFloat = isHighlighted ? pressScale : 1.0
             UIView.animate(
                 withDuration: 0.18,
@@ -820,12 +820,20 @@ final class KeyButton: UIButton {
         hintLabel.font = .systemFont(ofSize: 9, weight: .semibold)
         hintLabel.textAlignment = .center
         hintLabel.isHidden = true
+        keyLabel.textAlignment = .center
+        keyLabel.adjustsFontSizeToFitWidth = true
+        keyLabel.minimumScaleFactor = 0.55
+        keyLabel.lineBreakMode = .byClipping
+        keyLabel.isUserInteractionEnabled = false
+        hintLabel.isUserInteractionEnabled = false
+        addSubview(keyLabel)
         addSubview(hintLabel)
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
         hintLabel.frame = CGRect(x: bounds.width - 17, y: 4, width: 13, height: 12)
+        keyLabel.frame = bounds.insetBy(dx: 2, dy: 0)
     }
 
     required init?(coder: NSCoder) {
