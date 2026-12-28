@@ -222,7 +222,7 @@ struct ContentView: View {
             ForEach(Array(previewRows.enumerated()), id: \.offset) { index, row in
                 HStack(spacing: CGFloat(settings.config.keySpacing)) {
                     if index == 2 && !previewSymbols {
-                        previewFunctionKey(previewShift ? "⇪" : "⇧", width: 44) {
+                        previewFunctionKey(previewShift ? "⇪" : "⬆", width: 44) {
                             previewShift.toggle()
                         }
                     }
@@ -234,7 +234,7 @@ struct ContentView: View {
                         }
                     }
                     if index == 2 {
-                        previewFunctionKey("⌫", width: 44) {
+                        previewFunctionKey("✕", width: 44) {
                             if !testText.isEmpty { testText.removeLast() }
                         }
                     }
@@ -243,7 +243,7 @@ struct ContentView: View {
             }
 
             HStack(spacing: 5) {
-                previewFunctionKey(previewSymbols ? "АБВ" : "123", width: 52) {
+                previewFunctionKey(previewSymbols ? "АБВ" : "?123", width: 52) {
                     previewSymbols.toggle()
                 }
                 previewFunctionKey(settings.language == "ru" ? "EN" : "RU", width: 48) {
@@ -254,7 +254,7 @@ struct ContentView: View {
                 previewKey(settings.language == "ru" ? "Русский" : "English") {
                     testText += " "
                 }
-                previewFunctionKey("⏎", width: 56) {
+                previewFunctionKey("↵", width: 56) {
                     testText += "\n"
                 }
             }
@@ -491,7 +491,7 @@ struct ContentView: View {
     }
 
     private var footer: some View {
-        Text("Expressive Keys 0.3 · Material 3 Expressive · сделано с нуля на SwiftUI + UIKit")
+        Text("Expressive Keys 0.4 · Material 3 Expressive · сделано с нуля на SwiftUI + UIKit")
             .font(.system(size: 13, weight: .medium, design: .rounded))
             .foregroundStyle(Color(hex: palette.onSurface).opacity(0.5))
             .frame(maxWidth: .infinity, alignment: .center)
