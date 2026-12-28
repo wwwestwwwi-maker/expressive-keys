@@ -532,7 +532,7 @@ final class KeyboardViewController: UIInputViewController {
     private func updateHeightIfNeeded(force: Bool = false) {
         let width = view.bounds.width
         let landscapeFactor: CGFloat = width > 600 ? 0.68 : 1.0
-        let rowHeight = 63 * CGFloat(settings.keyScale) * landscapeFactor
+        let rowHeight = 70 * CGFloat(settings.keyScale) * landscapeFactor
         let spacing = CGFloat(config.rowSpacing)
         let desired = 3 + toolbarHeight + (toolbarHeight > 0 ? spacing : 0)
             + CGFloat(rowCount) * rowHeight
@@ -839,6 +839,12 @@ final class KeyButton: UIButton {
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         addTarget(self, action: #selector(tapped), for: .touchUpInside)
+    }
+
+    // Bigger touch target than the visible key: taps in the gaps still
+    // land on the nearest key.
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        bounds.insetBy(dx: -3, dy: -3).contains(point)
     }
 
     @objc private func tapped() {
