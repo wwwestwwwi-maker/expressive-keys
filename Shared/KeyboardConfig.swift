@@ -30,19 +30,20 @@ struct KeyboardConfig: Codable, Equatable {
     // Shape and geometry
     /// -1 means "use the corner-style preset"; 0...0.5 is an exact radius factor.
     var cornerRadiusFactor: Double = -1
-    var keySpacing: Double = 6
-    var rowSpacing: Double = 11
-    var horizontalMargin: Double = 6
+    var keySpacing: Double = 5
+    var rowSpacing: Double = 8
+    var horizontalMargin: Double = 5
     var fontScale: Double = 1.0
     /// 0 regular, 1 medium, 2 semibold, 3 bold, 4 heavy
-    var fontWeightRaw: Int = 2
+    var fontWeightRaw: Int = 1
     var borderWidth: Double = 0
     var borderHex: String = "#79747E"
     var shadowEnabled: Bool = true
     var pressScale: Double = 0.92
 
     // Toolbar and buttons visibility
-    var toolbarEnabled: Bool = true
+    var toolbarEnabled: Bool = false
+    var showHints: Bool = true
     var showThemeChip: Bool = true
     var showShapeChip: Bool = true
     var showPasteChip: Bool = true
@@ -62,8 +63,8 @@ struct KeyboardConfig: Codable, Equatable {
     // Custom key labels (empty = automatic)
     var spaceLabel: String = ""
     var enterLabel: String = ""
-    var deleteLabel: String = "⌫"
-    var shiftLabel: String = "⇧"
+    var deleteLabel: String = "✕"
+    var shiftLabel: String = "⬆"
 
     // Text snippets inserted with one tap
     var showSnippetsRow: Bool = false
@@ -104,6 +105,7 @@ struct KeyboardConfig: Codable, Equatable {
         shadowEnabled = try container.decodeIfPresent(Bool.self, forKey: .shadowEnabled) ?? fallback.shadowEnabled
         pressScale = try container.decodeIfPresent(Double.self, forKey: .pressScale) ?? fallback.pressScale
         toolbarEnabled = try container.decodeIfPresent(Bool.self, forKey: .toolbarEnabled) ?? fallback.toolbarEnabled
+        showHints = try container.decodeIfPresent(Bool.self, forKey: .showHints) ?? fallback.showHints
         showThemeChip = try container.decodeIfPresent(Bool.self, forKey: .showThemeChip) ?? fallback.showThemeChip
         showShapeChip = try container.decodeIfPresent(Bool.self, forKey: .showShapeChip) ?? fallback.showShapeChip
         showPasteChip = try container.decodeIfPresent(Bool.self, forKey: .showPasteChip) ?? fallback.showPasteChip
@@ -180,8 +182,28 @@ extension KeyboardSettings {
     private static let presetsKey = "savedPresetsV1"
     static let backgroundImageKey = "backgroundImageData"
 
+    private static func containerFile(_ name: String) -> URL? {
+        sharedContainerURL?.appendingPathComponent(name)
+    }
+
+    private static func readSharedFile(_ name: String) -> Data? {
+        guard let url = containerFile(name) else { return nil }
+        return try? Data(contentsOf: url)
+    }
+
+    private static func writeSharedFile(_ name: String, data: Data?) {
+        guard let url = containerFile(name) else { return }
+        if let data = data {
+            try? data.write(to: url, options: .atomic)
+        } else {
+            try? FileManager.default.removeItem(at: url)
+        }
+    }
+
     static func loadConfig() -> KeyboardConfig {
-        let data = shared?.data(forKey: configKey) ?? UserDefaults.standard.data(forKey: configKey)
+        let data = readSharedFile("keyboard-config.json")
+            ?? shared?.data(forKey: configKey)
+            ?? UserDefaults.standard.data(forKey: configKey)
         guard let data = data,
               let config = try? JSONDecoder().decode(KeyboardConfig.self, from: data) else {
             return KeyboardConfig()
@@ -191,11 +213,14 @@ extension KeyboardSettings {
 
     static func saveConfig(_ config: KeyboardConfig) {
         guard let data = try? JSONEncoder().encode(config) else { return }
+        writeSharedFile("keyboard-config.json", data: data)
         set(data, forKey: configKey)
     }
 
     static func loadPresets() -> [SavedPreset] {
-        let data = shared?.data(forKey: presetsKey) ?? UserDefaults.standard.data(forKey: presetsKey)
+        let data = readSharedFile("saved-presets.json")
+            ?? shared?.data(forKey: presetsKey)
+            ?? UserDefaults.standard.data(forKey: presetsKey)
         guard let data = data,
               let presets = try? JSONDecoder().decode([SavedPreset].self, from: data) else {
             return []
@@ -205,11 +230,23 @@ extension KeyboardSettings {
 
     static func savePresets(_ presets: [SavedPreset]) {
         guard let data = try? JSONEncoder().encode(presets) else { return }
+        writeSharedFile("saved-presets.json", data: data)
         set(data, forKey: presetsKey)
     }
 
+    static func saveBackgroundImage(_ data: Data) {
+        writeSharedFile("background-image.jpg", data: data)
+        set(data, forKey: backgroundImageKey)
+    }
+
+    static func deleteBackgroundImage() {
+        writeSharedFile("background-image.jpg", data: nil)
+        set(nil, forKey: backgroundImageKey)
+    }
+
     static func loadBackgroundImage() -> UIImage? {
-        let data = shared?.data(forKey: backgroundImageKey)
+        let data = readSharedFile("background-image.jpg")
+            ?? shared?.data(forKey: backgroundImageKey)
             ?? UserDefaults.standard.data(forKey: backgroundImageKey)
         guard let data = data else { return nil }
         return UIImage(data: data)
