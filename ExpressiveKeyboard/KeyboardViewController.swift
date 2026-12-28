@@ -71,6 +71,10 @@ final class KeyboardViewController: UIInputViewController {
     private var toolbarButtons: [(button: KeyButton, units: CGFloat, isPill: Bool, radiusOverride: Double?)] = []
     private var rowButtons: [[(button: KeyButton, units: CGFloat, isPill: Bool, radiusOverride: Double?)]] = []
     private var enterButton: KeyButton?
+    private var emojiScroll: UIScrollView?
+    private var emojiGridButtons: [UIButton] = []
+    private var emojiCategoryButtons: [UIButton] = []
+    private var emojiCategory: Int = 0
     private var heightConstraint: NSLayoutConstraint?
     private var rowCount: Int = 4
 
@@ -148,6 +152,16 @@ final class KeyboardViewController: UIInputViewController {
             toolbarButtons.append((button, spec.units, true, nil))
         }
 
+        emojiScroll = nil
+        emojiGridButtons = []
+        emojiCategoryButtons = []
+        if layer == .emoji {
+            rowCount = 4
+            buildEmojiPanel()
+            updateHeightIfNeeded(force: true)
+            view.setNeedsLayout()
+            return
+        }
         let rows = currentRows()
         rowCount = rows.count
         for row in rows {
@@ -322,6 +336,114 @@ final class KeyboardViewController: UIInputViewController {
                 + [deleteSpec()],
             bottomRow(leftTitle: lettersTitle, leftLayer: .letters)
         ]
+    }
+
+
+    // MARK: Emoji panel (recents + categories, like the system keyboard)
+
+    private static let emojiCategories: [(icon: String, title: String, emojis: String)] = [
+        ("clock", "Недавние", ""),
+        ("face.smiling", "Смайлики", "😀 😁 😂 🤣 😃 😄 😅 😆 😉 😊 😋 😎 😍 😘 🥰 😗 😙 😚 🙂 🤗 🤩 🤔 🤨 😐 😑 😶 🙄 😏 😣 😥 😮 🤐 😯 😪 😫 🥱 😴 😌 😛 😜 😝 🤤 😒 😓 😔 😕 🙃 🤑 😲 ☹️ 🙁 😖 😞 😟 😤 😢 😭 😦 😧 😨 😩 🤯 😬 😰 😱 🥵 🥶 😳 🤪 😵 😡 😠 🤬 😷 🤒 🤕 🤢 🤮 🤧 😇 🥳 🥴 🥺 🤠 🤡 🤥 🤫 🤭 🧐 🤓 😈 👿 👹 👺 💀 👻 👽 🤖 💩 😺 😸 😹 😻 😼 😽 🙀 😿 😾"),
+        ("pawprint.fill", "Животные", "🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐒 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🐛 🦋 🐌 🐞 🐜 🦟 🦗 🕷 🦂 🐢 🐍 🦎 🐙 🦑 🦐 🦞 🦀 🐡 🐠 🐟 🐬 🐳 🐋 🦈 🐊 🐅 🐆 🦓 🦍 🐘 🦛 🦏 🐪 🐫 🦒 🦘 🐃 🐂 🐄 🐎 🐖 🐏 🐑 🦙 🐐 🦌 🐕 🐩 🐈 🐓 🦃 🦚 🦜 🦢 🕊 🐇 🦝 🦨 🦡 🦦 🦥 🐁 🐀 🐿 🦔 🌵 🎄 🌲 🌳 🌴 🌱 🌿 ☘️ 🍀 🎍 🎋 🍃 🍂 🍁 🍄 🌾 💐 🌷 🌹 🥀 🌺 🌸 🌼 🌻"),
+        ("fork.knife", "Еда", "🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🍆 🥑 🥦 🥬 🥒 🌶 🫑 🌽 🥕 🫒 🧄 🧅 🥔 🍠 🥐 🥯 🍞 🥖 🥨 🧀 🥚 🍳 🧈 🥞 🧇 🥓 🥩 🍗 🍖 🦴 🌭 🍔 🍟 🍕 🫓 🥪 🥙 🧆 🌮 🌯 🫔 🥗 🥘 🫕 🥫 🍝 🍜 🍲 🍛 🍣 🍱 🥟 🦪 🍤 🍙 🍚 🍘 🍥 🥠 🥮 🍢 🍡 🍧 🍨 🍦 🥧 🧁 🍰 🎂 🍮 🍭 🍬 🍫 🍿 🍩 🍪 🌰 🥜 🍯 🥛 🍼 ☕ 🍵 🧃 🥤 🧋 🍶 🍺 🍻 🥂 🍷 🥃 🍸 🍹 🧉 🍾 🧊 🥄 🍴 🍽 🥣 🥡 🥢 🧂"),
+        ("soccerball", "Активность", "⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🥏 🎱 🪀 🏓 🏸 🏒 🏑 🥍 🏏 🪃 🥅 ⛳ 🪁 🏹 🎣 🤿 🥊 🥋 🎽 🛹 🛼 🛷 ⛸ 🥌 🎿 ⛷ 🏂 🪂 🏋️ 🤼 🤸 ⛹️ 🤺 🤾 🏌️ 🏇 🧘 🏄 🏊 🤽 🚣 🧗 🚵 🚴 🏆 🥇 🥈 🥉 🏅 🎖 🏵 🎗 🎫 🎟 🎪 🤹 🎭 🩰 🎨 🎬 🎤 🎧 🎼 🎹 🥁 🪘 🎷 🎺 🪗 🎸 🪕 🎻 🎲 ♟ 🎯 🎳 🎮 🎰 🧩"),
+        ("car.fill", "Транспорт", "🚗 🚕 🚙 🚌 🚎 🏎 🚓 🚑 🚒 🚐 🛻 🚚 🚛 🚜 🦽 🦼 🛴 🚲 🛵 🏍 🛺 🚨 🚔 🚍 🚘 🚖 🚡 🚠 🚟 🚃 🚋 🚞 🚝 🚄 🚅 🚈 🚂 🚆 🚇 🚊 🚉 ✈️ 🛫 🛬 🪂 💺 🚁 🚟 🛰 🚀 🛸 🛶 ⛵ 🚤 🛥 🛳 ⛴ 🚢 ⚓ ⛽ 🚧 🚦 🚥 🗺 🗿 🗽 🗼 🏰 🏯 🏟 🎡 🎢 🎠 ⛲ ⛱ 🏖 🏝 🏜 🌋 ⛰ 🏔 🗻 🏕 ⛺ 🏠 🏡 🏘 🏚 🏗 🏭 🏢 🏬 🏣 🏤 🏥 🏦 🏨 🏪 🏫 🏩 💒 🏛 ⛪ 🕌 🕍 🛕 🕋"),
+        ("lightbulb.fill", "Объекты", "⌚ 📱 📲 💻 ⌨️ 🖥 🖨 🖱 🖲 🕹 🗜 💽 💾 💿 📀 📼 📷 📸 📹 🎥 📽 🎞 📞 ☎️ 📟 📠 📺 📻 🎙 🎚 🎛 🧭 ⏱ ⏲ ⏰ 🕰 ⌛ ⏳ 📡 🔋 🔌 💡 🔦 🕯 🪔 🧯 🛢 💸 💵 💴 💶 💷 🪙 💰 💳 💎 ⚖️ 🪜 🧰 🔧 🔨 ⚒ 🛠 ⛏ 🪚 🔩 ⚙️ 🪤 🧱 ⛓ 🧲 🔫 💣 🧨 🪓 🔪 🗡 ⚔️ 🛡 🚬 ⚰️ 🪦 ⚱️ 🏺 🔮 📿 🧿 💈 ⚗️ 🔭 🔬 🕳 🩹 🩺 💊 💉 🩸 🧬 🦠 🧫 🧪 🌡 🧹 🪠 🧺 🧻 🚽 🚰 🚿 🛁 🛀 🧼 🪥 🪒 🧽 🪣 🧴 🛎 🔑 🗝 🚪 🪑 🛏 🛋 🪞 🪟 🧳 🛍 🛒 🎁 🎈 🎏 🎀 🪄 🪅 🎊 🎉 🎎 🏮 🎐 🧧 ✉️ 📩 📨 📧 💌 📥 📤 📦 🏷 📪 📫 📬 📭 📮 📯 📜 📃 📄 📑 🧾 📊 📈 📉 🗒 🗓 📆 📅 🗑 📇 🗃 🗳 🗄 📋 📁 📂 🗂 🗞 📰 📓 📔 📒 📕 📗 📘 📙 📚 📖 🔖 🧷 🔗 📎 🖇 📐 📏 🧮 📌 📍 ✂️ 🖊 🖋 ✒️ 🖌 🖍 📝 ✏️ 🔍 🔎 🔏 🔐 🔒 🔓"),
+        ("heart.fill", "Символы", "❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 ☮️ ✝️ ☪️ 🕉 ☸️ ✡️ 🔯 🕎 ☯️ ☦️ 🛐 ⛎ ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ 🆔 ⚛️ 🉑 ☢️ ☣️ 📴 📳 🈶 🈚 🈸 🈺 🈷️ ✴️ 🆚 💮 🉐 ㊙️ ㊗️ 🈴 🈵 🈹 🈲 🅰️ 🅱️ 🆎 🆑 🅾️ 🆘 ❌ ⭕ 🛑 ⛔ 📛 🚫 💯 💢 ♨️ 🚷 🚯 🚳 🚱 🔞 📵 🚭 ❗ ❕ ❓ ❔ ‼️ ⁉️ 🔅 🔆 〽️ ⚠️ 🚸 🔱 ⚜️ 🔰 ♻️ ✅ 🈯 💹 ❇️ ✳️ ❎ 🌐 💠 Ⓜ️ 🌀 💤 🏧 🚾 ♿ 🅿️ 🈳 🈂️ 🛂 🛃 🛄 🛅 🚹 🚺 🚼 ⚧ 🚻 🚮 🎦 📶 🈁 🔣 ℹ️ 🔤 🔡 🔠 🆖 🆗 🆙 🆒 🆕 🆓 0️⃣ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣ 8️⃣ 9️⃣ 🔟 🔢 #️⃣ *️⃣ ⏏️ ▶️ ⏸ ⏯ ⏹ ⏺ ⏭ ⏮ ⏩ ⏪ ⏫ ⏬ ◀️ 🔼 🔽 ➡️ ⬅️ ⬆️ ⬇️ ↗️ ↘️ ↙️ ↖️ ↕️ ↔️ ↪️ ↩️ ⤴️ ⤵️ 🔀 🔁 🔂 🔄 🔃 🎵 🎶 ➕ ➖ ➗ ✖️ ♾ 💲 💱 ™️ ©️ ®️ 〰️ ➰ ➿ 🔚 🔙 🔛 🔝 🔜 ✔️ ☑️ 🔘 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟤 🔺 🔻 🔸 🔹 🔶 🔷 🔳 🔲 ▪️ ▫️ ◾ ◽ ◼️ ◻️ 🟥 🟧 🟨 🟩 🟦 🟪 ⬛ ⬜ 🟫 🔈 🔇 🔉 🔊 🔔 🔕 📣 📢 💬 💭 🗯 ♠️ ♣️ ♥️ ♦️ 🃏 🎴 🀄 🕐 🕑 🕒 🕓 🕔 🕕 🕖 🕗 🕘 🕙 🕚 🕛"),
+        ("flag.fill", "Флаги", "🏁 🚩 🎌 🏴 🏳️ 🏳️‍🌈 🏳️‍⚧️ 🏴‍☠️ 🇷🇺 🇺🇦 🇧🇾 🇰🇿 🇺🇸 🇬🇧 🇩🇪 🇫🇷 🇮🇹 🇪🇸 🇵🇹 🇹🇷 🇵🇱 🇳🇱 🇧🇪 🇨🇭 🇦🇹 🇸🇪 🇳🇴 🇩🇰 🇫🇮 🇮🇪 🇮🇸 🇬🇷 🇨🇿 🇸🇰 🇭🇺 🇷🇴 🇧🇬 🇭🇷 🇷🇸 🇸🇮 🇱🇹 🇱🇻 🇪🇪 🇬🇪 🇦🇲 🇦🇿 🇲🇩 🇺🇿 🇹🇲 🇰🇬 🇹🇯 🇨🇳 🇯🇵 🇰🇷 🇮🇳 🇹🇭 🇻🇳 🇮🇩 🇲🇾 🇸🇬 🇵🇭 🇦🇺 🇳🇿 🇨🇦 🇲🇽 🇧🇷 🇦🇷 🇨🇱 🇵🇪 🇨🇴 🇿🇦 🇪🇬 🇳🇬 🇰🇪 🇲🇦 🇮🇱 🇦🇪 🇸🇦 🇶🇦 🇮🇷 🇮🇶"),
+    ]
+
+    private var recentEmojis: [String] {
+        get { UserDefaults.standard.stringArray(forKey: "recentEmojis") ?? [] }
+        set { UserDefaults.standard.set(newValue, forKey: "recentEmojis") }
+    }
+
+    private func buildEmojiPanel() {
+        let scroll = UIScrollView()
+        scroll.showsVerticalScrollIndicator = false
+        view.addSubview(scroll)
+        emojiScroll = scroll
+
+        let custom = config.emojiList
+            .split(whereSeparator: { $0 == " " || $0 == "," || $0 == "\n" })
+            .map(String.init)
+            .filter { !$0.isEmpty }
+        let emojis: [String]
+        if emojiCategory == 0 {
+            emojis = recentEmojis.isEmpty
+                ? Self.emojiCategories[1].emojis.split(separator: " ").map(String.init)
+                : recentEmojis
+        } else if emojiCategory == 1 && !custom.isEmpty {
+            emojis = custom
+        } else {
+            emojis = Self.emojiCategories[emojiCategory].emojis.split(separator: " ").map(String.init)
+        }
+        for emoji in emojis {
+            let button = UIButton(type: .custom)
+            button.setTitle(emoji, for: .normal)
+            button.titleLabel?.font = .systemFont(ofSize: 32)
+            button.accessibilityLabel = emoji
+            button.addTarget(self, action: #selector(emojiTapped(_:)), for: .touchUpInside)
+            scroll.addSubview(button)
+            emojiGridButtons.append(button)
+        }
+
+        let lettersTitle = LanguageLayout.by(id: language).isCyrillic ? "АБВ" : "ABC"
+        let abc = UIButton(type: .custom)
+        abc.setTitle(lettersTitle, for: .normal)
+        abc.setTitleColor(UIColor(hex: palette.onSurface), for: .normal)
+        abc.titleLabel?.font = roundedFont(size: 15, weight: .semibold)
+        abc.accessibilityLabel = "Буквы"
+        abc.tag = -1
+        abc.addTarget(self, action: #selector(emojiCategoryTapped(_:)), for: .touchUpInside)
+        view.addSubview(abc)
+        emojiCategoryButtons.append(abc)
+
+        for (index, category) in Self.emojiCategories.enumerated() {
+            let button = UIButton(type: .custom)
+            button.setImage(UIImage(systemName: category.icon,
+                withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)), for: .normal)
+            button.tintColor = UIColor(hex: index == emojiCategory ? palette.onPrimaryContainer : palette.onSurface)
+            button.backgroundColor = index == emojiCategory ? UIColor(hex: palette.primaryContainer) : .clear
+            button.accessibilityLabel = category.title
+            button.tag = index
+            button.addTarget(self, action: #selector(emojiCategoryTapped(_:)), for: .touchUpInside)
+            view.addSubview(button)
+            emojiCategoryButtons.append(button)
+        }
+
+        let delete = UIButton(type: .custom)
+        delete.setImage(UIImage(systemName: "delete.left",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)), for: .normal)
+        delete.tintColor = UIColor(hex: palette.onSurface)
+        delete.accessibilityLabel = "Стереть"
+        delete.tag = -2
+        delete.addTarget(self, action: #selector(emojiCategoryTapped(_:)), for: .touchUpInside)
+        view.addSubview(delete)
+        emojiCategoryButtons.append(delete)
+    }
+
+    @objc private func emojiTapped(_ sender: UIButton) {
+        guard let emoji = sender.title(for: .normal) else { return }
+        textDocumentProxy.insertText(emoji)
+        feedback()
+        var recents = recentEmojis.filter { $0 != emoji }
+        recents.insert(emoji, at: 0)
+        recentEmojis = Array(recents.prefix(48))
+    }
+
+    @objc private func emojiCategoryTapped(_ sender: UIButton) {
+        feedback()
+        switch sender.tag {
+        case -1:
+            layer = .letters
+            rebuild()
+        case -2:
+            textDocumentProxy.deleteBackward()
+        default:
+            emojiCategory = sender.tag
+            rebuild()
+        }
     }
 
     private func emojiRows() -> [[KeySpec]] {
@@ -556,6 +678,30 @@ final class KeyboardViewController: UIInputViewController {
 
         if toolbarHeight > 0 {
             layoutRow(toolbarButtons, y: 3, height: toolbarHeight, margin: margin, spacing: spacing, width: bounds.width)
+        }
+        if layer == .emoji, let scroll = emojiScroll {
+            let top: CGFloat = 3 + toolbarHeight
+            let barHeight: CGFloat = 46
+            let barY = contentHeight - barHeight
+            scroll.frame = CGRect(x: 0, y: top, width: bounds.width, height: max(barY - top, 0))
+            let columns = 8
+            let cellW = bounds.width / CGFloat(columns)
+            let cellH: CGFloat = 54
+            for (index, button) in emojiGridButtons.enumerated() {
+                let col = index % columns
+                let row = index / columns
+                button.frame = CGRect(x: CGFloat(col) * cellW, y: CGFloat(row) * cellH, width: cellW, height: cellH)
+            }
+            let gridRows = (emojiGridButtons.count + columns - 1) / columns
+            scroll.contentSize = CGSize(width: bounds.width, height: CGFloat(gridRows) * cellH)
+            if !emojiCategoryButtons.isEmpty {
+                let barW = bounds.width / CGFloat(emojiCategoryButtons.count)
+                for (index, button) in emojiCategoryButtons.enumerated() {
+                    button.frame = CGRect(x: CGFloat(index) * barW, y: barY, width: barW, height: barHeight)
+                    button.layer.cornerRadius = barHeight / 2
+                }
+            }
+            return
         }
 
         let rowSpacing = CGFloat(config.rowSpacing)
