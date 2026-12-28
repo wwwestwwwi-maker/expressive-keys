@@ -42,6 +42,7 @@ final class KeyboardViewController: UIInputViewController {
         case function
         case accent
         case toolbar
+        case mint
     }
 
     private struct KeySpec {
@@ -52,6 +53,8 @@ final class KeyboardViewController: UIInputViewController {
         var alternate: String? = nil
         var accessibilityLabel: String? = nil
         var isPill: Bool = false
+        var hint: String? = nil
+        var radiusOverride: Double? = nil
     }
 
     // MARK: State
@@ -64,8 +67,8 @@ final class KeyboardViewController: UIInputViewController {
     private var lastSpaceTap: TimeInterval = 0
     private var lastKnownDefaultLanguage: String?
 
-    private var toolbarButtons: [(button: KeyButton, units: CGFloat, isPill: Bool)] = []
-    private var rowButtons: [[(button: KeyButton, units: CGFloat, isPill: Bool)]] = []
+    private var toolbarButtons: [(button: KeyButton, units: CGFloat, isPill: Bool, radiusOverride: Double?)] = []
+    private var rowButtons: [[(button: KeyButton, units: CGFloat, isPill: Bool, radiusOverride: Double?)]] = []
     private var enterButton: KeyButton?
     private var heightConstraint: NSLayoutConstraint?
     private var rowCount: Int = 4
@@ -132,23 +135,23 @@ final class KeyboardViewController: UIInputViewController {
         toolbarButtons = []
         rowButtons = []
         enterButton = nil
-        view.backgroundColor = UIColor(hex: palette.surfaceContainer)
+        view.backgroundColor = UIColor(hex: palette.isDark ? palette.surface : palette.surfaceContainer)
         setupBackground()
 
         for spec in (config.toolbarEnabled ? toolbarSpecs() : []) {
             let button = makeButton(spec: spec, isToolbar: true)
             view.addSubview(button)
-            toolbarButtons.append((button, spec.units, true))
+            toolbarButtons.append((button, spec.units, true, nil))
         }
 
         let rows = currentRows()
         rowCount = rows.count
         for row in rows {
-            var buttons: [(button: KeyButton, units: CGFloat, isPill: Bool)] = []
+            var buttons: [(button: KeyButton, units: CGFloat, isPill: Bool, radiusOverride: Double?)] = []
             for spec in row {
                 let button = makeButton(spec: spec, isToolbar: false)
                 view.addSubview(button)
-                buttons.append((button, spec.units, spec.isPill))
+                buttons.append((button, spec.units, spec.isPill, spec.radiusOverride))
                 if case .enter = spec.action { enterButton = button }
             }
             rowButtons.append(buttons)
@@ -234,9 +237,25 @@ final class KeyboardViewController: UIInputViewController {
             var alternate: String?
             if raw == "е" { alternate = shiftState == .off ? "ё" : "Ё" }
             if raw == "ь" { alternate = shiftState == .off ? "ъ" : "Ъ" }
-            return KeySpec(title: title, action: .character(title), alternate: alternate)
+            let hint = (layer == .letters && config.showHints) ? Self.keyHints[raw] : nil
+            return KeySpec(title: title, action: .character(title), alternate: alternate, hint: hint)
         }
     }
+
+    private static let keyHints: [String: String] = [
+        "q": "1", "w": "2", "e": "3", "r": "4", "t": "5",
+        "y": "6", "u": "7", "i": "8", "o": "9", "p": "0",
+        "a": "~", "s": "#", "d": "$", "f": "%", "g": "^",
+        "h": "&", "j": "*", "k": "(", "l": ")",
+        "z": "-", "x": "_", "c": "=", "v": "+", "b": "[",
+        "n": "]", "m": "\\",
+        "й": "1", "ц": "2", "у": "3", "к": "4", "е": "5",
+        "н": "6", "г": "7", "ш": "8", "щ": "9", "з": "0", "х": "-",
+        "ф": "~", "ы": "#", "в": "$", "а": "%", "п": "^",
+        "р": "&", "о": "*", "л": "(", "д": ")", "ж": "_", "э": "=",
+        "я": "[", "ч": "]", "с": "{", "м": "}", "и": "<",
+        "т": ">", "ь": "/", "б": "?", "ю": "\\"
+    ]
 
     private func letterRows() -> [[KeySpec]] {
         var rows: [[KeySpec]] = []
@@ -252,7 +271,7 @@ final class KeyboardViewController: UIInputViewController {
                 third.append(contentsOf: charSpecs(custom[2]))
                 third.append(deleteSpec())
                 rows.append(third)
-                rows.append(bottomRow(leftTitle: "123", leftLayer: .symbols))
+                rows.append(bottomRow(leftTitle: "?123", leftLayer: .symbols))
                 return rows
             }
         }
@@ -271,7 +290,7 @@ final class KeyboardViewController: UIInputViewController {
             third.append(deleteSpec())
             rows.append(third)
         }
-        rows.append(bottomRow(leftTitle: "123", leftLayer: .symbols))
+        rows.append(bottomRow(leftTitle: "?123", leftLayer: .symbols))
         return rows
     }
 
@@ -333,7 +352,7 @@ final class KeyboardViewController: UIInputViewController {
     private func shiftSpec() -> KeySpec {
         let title: String
         switch shiftState {
-        case .off: title = config.shiftLabel.isEmpty ? "⇧" : config.shiftLabel
+        case .off: title = config.shiftLabel.isEmpty ? "⬆" : config.shiftLabel
         case .on: title = "⬆"
         case .capsLock: title = "⇪"
         }
@@ -341,14 +360,15 @@ final class KeyboardViewController: UIInputViewController {
             title: title,
             action: .shift,
             units: 1.4,
-            style: shiftState == .off ? .function : .accent,
-            accessibilityLabel: shiftState == .capsLock ? "Caps Lock включён" : "Shift"
+            style: .accent,
+            accessibilityLabel: shiftState == .capsLock ? "Caps Lock включён" : "Shift",
+            radiusOverride: 0.34
         )
     }
 
     private func deleteSpec() -> KeySpec {
-        KeySpec(title: config.deleteLabel.isEmpty ? "⌫" : config.deleteLabel, action: .delete, units: 1.4, style: .function,
-                accessibilityLabel: "Стереть")
+        KeySpec(title: config.deleteLabel.isEmpty ? "✕" : config.deleteLabel, action: .delete, units: 1.4, style: .function,
+                accessibilityLabel: "Стереть", radiusOverride: 0.34)
     }
 
     private func bottomRow(leftTitle: String, leftLayer: Layer) -> [KeySpec] {
@@ -370,8 +390,12 @@ final class KeyboardViewController: UIInputViewController {
             accessibilityLabel: "Пробел",
             isPill: true
         ))
-        row.append(KeySpec(title: enterTitle, action: .enter, units: 1.8, style: .accent,
-                           accessibilityLabel: "Ввод", isPill: true))
+        if layer == .letters {
+            row.append(KeySpec(title: ".", action: .character("."), units: 0.9,
+                               alternate: ",", isPill: true))
+        }
+        row.append(KeySpec(title: enterTitle, action: .enter, units: 1.5, style: .mint,
+                           accessibilityLabel: "Ввод", radiusOverride: 0.34))
         return row
     }
 
@@ -385,7 +409,7 @@ final class KeyboardViewController: UIInputViewController {
         case .next: return "Далее"
         case .join: return "Войти"
         case .route: return "Маршрут"
-        default: return "⏎"
+        default: return "↵"
         }
     }
 
@@ -428,6 +452,11 @@ final class KeyboardViewController: UIInputViewController {
             button.pressedColor = UIColor(hex: palette.primaryContainer)
             button.setTitleColor(UIColor(hex: palette.onSurface), for: .normal)
             button.setTitleColor(UIColor(hex: palette.onPrimaryContainer), for: .highlighted)
+        case .mint:
+            button.normalColor = UIColor(hex: palette.tertiaryContainer)
+            button.pressedColor = UIColor(hex: palette.primaryContainer)
+            button.setTitleColor(UIColor(hex: palette.onTertiaryContainer), for: .normal)
+            button.setTitleColor(UIColor(hex: palette.onPrimaryContainer), for: .highlighted)
         case .accent:
             button.normalColor = UIColor(hex: palette.primary)
             button.pressedColor = UIColor(hex: palette.primaryContainer)
@@ -445,6 +474,14 @@ final class KeyboardViewController: UIInputViewController {
         button.layer.shadowOpacity = (config.shadowEnabled && !palette.isDark && spec.style != .toolbar) ? 0.10 : 0
         button.layer.shadowRadius = 2
         button.layer.shadowOffset = CGSize(width: 0, height: 1)
+
+        if let hint = spec.hint {
+            button.hintLabel.text = hint
+            button.hintLabel.textColor = UIColor(hex: palette.onSurface).withAlphaComponent(0.55)
+            button.hintLabel.isHidden = false
+        } else {
+            button.hintLabel.isHidden = true
+        }
 
         let action = spec.action
         button.onTap = { [weak self] in
@@ -491,7 +528,7 @@ final class KeyboardViewController: UIInputViewController {
     private func updateHeightIfNeeded(force: Bool = false) {
         let width = view.bounds.width
         let landscapeFactor: CGFloat = width > 600 ? 0.68 : 1.0
-        let rowHeight = 56 * CGFloat(settings.keyScale) * landscapeFactor
+        let rowHeight = 58 * CGFloat(settings.keyScale) * landscapeFactor
         let spacing = CGFloat(config.rowSpacing)
         let desired = 6 + toolbarHeight + (toolbarHeight > 0 ? spacing : 0)
             + CGFloat(rowCount) * rowHeight
@@ -530,7 +567,7 @@ final class KeyboardViewController: UIInputViewController {
         }
     }
 
-    private func layoutRow(_ row: [(button: KeyButton, units: CGFloat, isPill: Bool)],
+    private func layoutRow(_ row: [(button: KeyButton, units: CGFloat, isPill: Bool, radiusOverride: Double?)],
                            y: CGFloat, height: CGFloat,
                            margin: CGFloat, spacing: CGFloat, width: CGFloat) {
         guard !row.isEmpty else { return }
@@ -541,7 +578,7 @@ final class KeyboardViewController: UIInputViewController {
         for item in row {
             let keyWidth = item.units * unitWidth
             item.button.frame = CGRect(x: x, y: y, width: keyWidth, height: height)
-            item.button.layer.cornerRadius = min(height, keyWidth) * (config.cornerRadiusFactor >= 0 ? CGFloat(config.cornerRadiusFactor) : (item.isPill ? 0.5 : settings.cornerStyle.radiusFactor))
+            item.button.layer.cornerRadius = min(height, keyWidth) * (config.cornerRadiusFactor >= 0 ? CGFloat(config.cornerRadiusFactor) : (item.radiusOverride.map { CGFloat($0) } ?? (item.isPill ? 0.5 : settings.cornerStyle.radiusFactor)))
             x += keyWidth + spacing
         }
     }
@@ -741,6 +778,7 @@ final class KeyButton: UIButton {
     var normalColor: UIColor = .white
     var pressedColor: UIColor = .systemGray5
     var pressScale: CGFloat = 0.92
+    let hintLabel = UILabel()
 
     override var isHighlighted: Bool {
         didSet {
@@ -761,6 +799,15 @@ final class KeyButton: UIButton {
     override init(frame: CGRect) {
         super.init(frame: frame)
         addTarget(self, action: #selector(tapped), for: .touchUpInside)
+        hintLabel.font = .systemFont(ofSize: 9, weight: .semibold)
+        hintLabel.textAlignment = .center
+        hintLabel.isHidden = true
+        addSubview(hintLabel)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        hintLabel.frame = CGRect(x: bounds.width - 17, y: 4, width: 13, height: 12)
     }
 
     required init?(coder: NSCoder) {
