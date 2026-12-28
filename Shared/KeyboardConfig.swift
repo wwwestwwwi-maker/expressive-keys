@@ -63,8 +63,8 @@ struct KeyboardConfig: Codable, Equatable {
     // Custom key labels (empty = automatic)
     var spaceLabel: String = ""
     var enterLabel: String = ""
-    var deleteLabel: String = "✕"
-    var shiftLabel: String = "⬆"
+    var deleteLabel: String = ""
+    var shiftLabel: String = ""
 
     // Text snippets inserted with one tap
     var showSnippetsRow: Bool = false
