@@ -27,6 +27,16 @@ struct M3Palette: Identifiable, Equatable {
 
     static let all: [M3Palette] = [
         M3Palette(
+            id: "moto", name: "Material 3 Dark", shortName: "M3 Dark",
+            primary: 0x2EE66B, onPrimary: 0x06351A,
+            primaryContainer: 0x1E5C3A, onPrimaryContainer: 0xC9F7D8,
+            secondaryContainer: 0x23483C, onSecondaryContainer: 0xCDEBDD,
+            tertiaryContainer: 0x5CF2A6, onTertiaryContainer: 0x06351A,
+            surface: 0x0B0F14, surfaceContainer: 0x121A24,
+            keySurface: 0x2E3A47, onSurface: 0xC7D7E8,
+            outline: 0x5A6B7C, isDark: true
+        ),
+        M3Palette(
             id: "violet", name: "Фиолетовый экспресс", shortName: "Фиолет",
             primary: 0x6750A4, onPrimary: 0xFFFFFF,
             primaryContainer: 0xEADDFF, onPrimaryContainer: 0x21005D,
@@ -164,7 +174,52 @@ extension UIColor {
 // stays fully usable even if sharing is broken by signing.
 
 enum KeyboardSettings {
-    static let appGroup = "group.com.sebastian.expressivekeys"
+    static let fallbackAppGroup = "group.com.sebastian.expressivekeys"
+
+    /// The App Group identifier actually granted by the signing profile.
+    /// AltStore/SideStore rewrite the group ID when re-signing with a free
+    /// Apple ID, so the hardcoded string stops being shared between the app
+    /// and the keyboard. Reading it from embedded.mobileprovision makes the
+    /// host app and the extension resolve the same shared container.
+    static let appGroup: String = resolveAppGroup()
+
+    private static func resolveAppGroup() -> String {
+        let bundleURL = Bundle.main.bundleURL
+        let candidates = [
+            bundleURL.appendingPathComponent("embedded.mobileprovision"),
+            bundleURL.deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .appendingPathComponent("embedded.mobileprovision")
+        ]
+        for url in candidates {
+            guard let data = try? Data(contentsOf: url),
+                  let text = String(data: data, encoding: .isoLatin1),
+                  let start = text.range(of: "<?xml"),
+                  let end = text.range(of: "</plist>"),
+                  let plistData = String(text[start.lowerBound..<end.upperBound])
+                      .data(using: .utf8),
+                  let plist = try? PropertyListSerialization.propertyList(
+                      from: plistData, options: [], format: nil) as? [String: Any],
+                  let entitlements = plist["Entitlements"] as? [String: Any],
+                  let groups = entitlements["com.apple.security.application-groups"]
+                      as? [String],
+                  let first = groups.first else {
+                continue
+            }
+            return first
+        }
+        return fallbackAppGroup
+    }
+
+    static var sharedContainerURL: URL? {
+        FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: appGroup)
+    }
+
+    static var syncDiagnostics: String {
+        let container = sharedContainerURL != nil
+        return "App Group: \(appGroup) · общий контейнер: \(container ? "доступен" : "НЕДОСТУПЕН")"
+    }
 
     static var shared: UserDefaults? {
         UserDefaults(suiteName: appGroup)
@@ -210,8 +265,8 @@ struct SettingsSnapshot {
 
     static func load() -> SettingsSnapshot {
         SettingsSnapshot(
-            themeID: KeyboardSettings.string("themeID", default: "violet"),
-            cornerStyle: CornerStyle(rawValue: KeyboardSettings.string("cornerStyle", default: "squircle")) ?? .squircle,
+            themeID: KeyboardSettings.string("themeID", default: "moto"),
+            cornerStyle: CornerStyle(rawValue: KeyboardSettings.string("cornerStyle", default: "pill")) ?? .pill,
             keyScale: KeyboardSettings.double("keyScale", default: 1.0),
             haptics: KeyboardSettings.bool("haptics", default: true),
             sound: KeyboardSettings.bool("sound", default: false),
@@ -248,6 +303,29 @@ final class SettingsModel: ObservableObject {
         autocap = snapshot.autocap
         config = snapshot.config
         presets = KeyboardSettings.loadPresets()
+        migrateToV04IfNeeded()
+    }
+
+    /// One-time migration to the Material 3 Dark design: saved settings from
+    /// earlier builds would otherwise keep the old look forever.
+    private func migrateToV04IfNeeded() {
+        let flag = "v04Migrated"
+        guard !UserDefaults.standard.bool(forKey: flag) else { return }
+        UserDefaults.standard.set(true, forKey: flag)
+        themeID = "moto"
+        cornerStyle = .pill
+        config.toolbarEnabled = false
+        config.showHints = true
+        config.useCustomColors = false
+        config.deleteLabel = "✕"
+        config.shiftLabel = "⬆"
+        config.fontWeightRaw = 1
+        config.keySpacing = 5
+        config.rowSpacing = 8
+        config.horizontalMargin = 5
+        KeyboardSettings.set(themeID, forKey: "themeID")
+        KeyboardSettings.set(cornerStyle.rawValue, forKey: "cornerStyle")
+        KeyboardSettings.saveConfig(config)
     }
 
     var basePalette: M3Palette { M3Palette.by(id: themeID) }
@@ -260,8 +338,8 @@ final class SettingsModel: ObservableObject {
     }
 
     func resetEverything() {
-        themeID = "violet"
-        cornerStyle = .squircle
+        themeID = "moto"
+        cornerStyle = .pill
         keyScale = 1.0
         numberRow = false
         config = KeyboardConfig()
