@@ -241,6 +241,8 @@ final class KeyboardViewController: UIInputViewController {
             var alternate: String?
             if raw == "е" { alternate = shiftState == .off ? "ё" : "Ё" }
             if raw == "ь" { alternate = shiftState == .off ? "ъ" : "Ъ" }
+            if raw == "з" { alternate = shiftState == .off ? "х" : "Х" }
+            if raw == "ж" { alternate = shiftState == .off ? "э" : "Э" }
             let hint = (layer == .letters && config.showHints) ? Self.keyHints[raw] : nil
             return KeySpec(title: title, action: .character(title), alternate: alternate, hint: hint)
         }
@@ -567,7 +569,7 @@ final class KeyboardViewController: UIInputViewController {
         for (index, row) in rowButtons.enumerated() {
             let y = rowsTop + CGFloat(index) * (rowHeight + rowSpacing)
             // Indent the middle letter row like a classic keyboard.
-            let indent: CGFloat = (layer == .letters && index == (settings.numberRow ? 2 : 1) + (config.showSnippetsRow && !config.snippets.filter({ !$0.isEmpty }).isEmpty ? 1 : 0)) ? 16 : 0
+            let indent: CGFloat = (layer == .letters && index == (settings.numberRow ? 2 : 1) + (config.showSnippetsRow && !config.snippets.filter({ !$0.isEmpty }).isEmpty ? 1 : 0)) ? 8 : 0
             layoutRow(row, y: y, height: rowHeight, margin: margin + indent, spacing: spacing, width: bounds.width)
         }
     }
