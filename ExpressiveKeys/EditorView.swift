@@ -28,6 +28,7 @@ struct EditorView: View {
                 layoutSection
                 labelsSection
                 snippetsSection
+                languagesSection
                 presetsSection
                 syncSection
                 exportSection
@@ -466,6 +467,34 @@ struct EditorView: View {
             Text("Мои темы")
         } footer: {
             Text("Сохраняет тему, форму и все настройки редактора одним пресетом. Свайп влево — удалить.")
+        }
+    }
+
+    // MARK: Languages
+
+    private var languagesSection: some View {
+        Section {
+            ForEach(LanguageLayout.all) { layout in
+                Toggle(layout.name, isOn: Binding(
+                    get: { settings.config.enabledLanguages.contains(layout.id) },
+                    set: { on in
+                        var ids = settings.config.enabledLanguages
+                        if on {
+                            if !ids.contains(layout.id) { ids.append(layout.id) }
+                        } else if ids.count > 1 {
+                            ids.removeAll { $0 == layout.id }
+                        }
+                        settings.config.enabledLanguages = ids
+                        if !ids.contains(settings.language) {
+                            settings.language = ids.first ?? "ru"
+                        }
+                    }
+                ))
+            }
+        } header: {
+            Text("Языки клавиатуры")
+        } footer: {
+            Text("Включённые языки переключаются свайпом по пробелу: вправо — следующий, влево — предыдущий. Минимум один язык должен остаться включённым.")
         }
     }
 
