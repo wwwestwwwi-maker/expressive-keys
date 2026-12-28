@@ -205,7 +205,7 @@ final class KeyboardViewController: UIInputViewController {
                                  accessibilityLabel: "Панель эмодзи"))
         }
         if config.showLanguageChip {
-            specs.append(KeySpec(title: language == "ru" ? "RU ⇄" : "EN ⇄", action: .language, units: 1.2, style: .toolbar,
+            specs.append(KeySpec(title: "\(language.uppercased()) ⇄", action: .language, units: 1.2, style: .toolbar,
                                  accessibilityLabel: "Сменить язык"))
         }
         return specs
@@ -279,27 +279,19 @@ final class KeyboardViewController: UIInputViewController {
                 return rows
             }
         }
-        if language == "ru" {
-            rows.append(charSpecs("йцукенгшщзх"))
-            rows.append(charSpecs("фывапролджэ"))
-            var third: [KeySpec] = [shiftSpec()]
-            third.append(contentsOf: charSpecs("ячсмитьбю"))
-            third.append(deleteSpec())
-            rows.append(third)
-        } else {
-            rows.append(charSpecs("qwertyuiop"))
-            rows.append(charSpecs("asdfghjkl"))
-            var third: [KeySpec] = [shiftSpec()]
-            third.append(contentsOf: charSpecs("zxcvbnm"))
-            third.append(deleteSpec())
-            rows.append(third)
-        }
+        let layout = LanguageLayout.by(id: language)
+        rows.append(charSpecs(layout.rows[0]))
+        rows.append(charSpecs(layout.rows[1]))
+        var third: [KeySpec] = [shiftSpec()]
+        third.append(contentsOf: charSpecs(layout.rows[2]))
+        third.append(deleteSpec())
+        rows.append(third)
         rows.append(bottomRow(leftTitle: "?123", leftLayer: .symbols))
         return rows
     }
 
     private func symbolRows(second: Bool) -> [[KeySpec]] {
-        let lettersTitle = language == "ru" ? "АБВ" : "ABC"
+        let lettersTitle = LanguageLayout.by(id: language).isCyrillic ? "АБВ" : "ABC"
         if !second && config.customLayoutEnabled
             && config.symbolRows.count == 3
             && config.symbolRows.allSatisfy({ !$0.isEmpty }) {
@@ -348,7 +340,7 @@ final class KeyboardViewController: UIInputViewController {
             let slice = emojis[start..<min(start + 8, emojis.count)]
             rows.append(slice.map { KeySpec(title: $0, action: .character($0)) })
         }
-        let lettersTitle = language == "ru" ? "АБВ" : "ABC"
+        let lettersTitle = LanguageLayout.by(id: language).isCyrillic ? "АБВ" : "ABC"
         rows.append(bottomRow(leftTitle: lettersTitle, leftLayer: .letters))
         return rows
     }
@@ -388,7 +380,7 @@ final class KeyboardViewController: UIInputViewController {
                                accessibilityLabel: "Панель эмодзи", symbol: "face.smiling"))
         }
         row.append(KeySpec(
-            title: config.spaceLabel.isEmpty ? (language == "ru" ? "Русский" : "English") : config.spaceLabel,
+            title: config.spaceLabel.isEmpty ? LanguageLayout.by(id: language).nativeName : config.spaceLabel,
             action: .space,
             units: 4.2,
             style: .function,
@@ -638,9 +630,7 @@ final class KeyboardViewController: UIInputViewController {
         case .globe:
             advanceToNextInputMode()
         case .language:
-            language = language == "ru" ? "en" : "ru"
-            lastKnownDefaultLanguage = language
-            KeyboardSettings.set(language, forKey: "language")
+            cycleLanguage(offset: 1)
             layer = .letters
             feedback()
             rebuild()
@@ -756,30 +746,40 @@ final class KeyboardViewController: UIInputViewController {
         }
     }
 
+    private var spaceSwipeTriggered = false
+
+    /// Swipe across the spacebar to switch language: right = next enabled
+    /// language, left = previous. Languages are chosen in the host app.
     @objc private func spacePanned(_ gesture: UIPanGestureRecognizer) {
         let translation = gesture.translation(in: view)
         switch gesture.state {
         case .began:
-            spacePanDistance = 0
-            spacePanApplied = 0
+            spaceSwipeTriggered = false
         case .changed:
-            spacePanDistance = translation.x
-            // One cursor step per ~10pt of travel.
-            let target = (translation.x / 10).rounded()
-            let delta = Int(target - spacePanApplied)
-            if delta != 0 {
-                textDocumentProxy.adjustTextPosition(byCharacterOffset: delta)
-                spacePanApplied = target
-                if abs(translation.x) > 14 {
-                    suppressNextTap = true
-                }
+            if abs(translation.x) > 14 {
+                suppressNextTap = true
+            }
+            if !spaceSwipeTriggered && abs(translation.x) > 45 {
+                spaceSwipeTriggered = true
+                cycleLanguage(offset: translation.x > 0 ? 1 : -1)
             }
         case .ended, .cancelled, .failed:
-            spacePanDistance = 0
-            spacePanApplied = 0
+            spaceSwipeTriggered = false
         default:
             break
         }
+    }
+
+    private func cycleLanguage(offset: Int) {
+        let enabled = LanguageLayout.enabled(from: config.enabledLanguages)
+        guard enabled.count > 1 else { return }
+        let current = enabled.firstIndex(where: { $0.id == language }) ?? 0
+        let next = (current + offset + enabled.count) % enabled.count
+        language = enabled[next].id
+        lastKnownDefaultLanguage = language
+        KeyboardSettings.set(language, forKey: "language")
+        feedback()
+        rebuild()
     }
 }
 
