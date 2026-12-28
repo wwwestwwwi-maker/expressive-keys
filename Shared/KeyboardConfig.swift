@@ -30,7 +30,7 @@ struct KeyboardConfig: Codable, Equatable {
     // Shape and geometry
     /// -1 means "use the corner-style preset"; 0...0.5 is an exact radius factor.
     var cornerRadiusFactor: Double = -1
-    var keySpacing: Double = 5
+    var keySpacing: Double = 3.5
     var rowSpacing: Double = 8
     var horizontalMargin: Double = 5
     var fontScale: Double = 1.0
@@ -43,7 +43,7 @@ struct KeyboardConfig: Codable, Equatable {
 
     // Toolbar and buttons visibility
     var toolbarEnabled: Bool = false
-    var showHints: Bool = true
+    var showHints: Bool = false
     var enabledLanguages: [String] = ["ru", "en"]
     var showThemeChip: Bool = true
     var showShapeChip: Bool = true
