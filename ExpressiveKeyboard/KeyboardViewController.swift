@@ -361,6 +361,9 @@ final class KeyboardViewController: UIInputViewController {
     private func buildEmojiPanel() {
         let scroll = UIScrollView()
         scroll.showsVerticalScrollIndicator = false
+        scroll.showsHorizontalScrollIndicator = false
+        scroll.isPagingEnabled = true
+        scroll.alwaysBounceHorizontal = true
         view.addSubview(scroll)
         emojiScroll = scroll
 
@@ -684,16 +687,24 @@ final class KeyboardViewController: UIInputViewController {
             let barHeight: CGFloat = 46
             let barY = contentHeight - barHeight
             scroll.frame = CGRect(x: 0, y: top, width: bounds.width, height: max(barY - top, 0))
+            // Horizontal paging like the iOS emoji keyboard:
+            // pages of 8 columns x 4 rows, swipe left/right.
             let columns = 8
+            let rowsPerPage = 4
             let cellW = bounds.width / CGFloat(columns)
-            let cellH: CGFloat = 54
+            let cellH = scroll.frame.height / CGFloat(rowsPerPage)
+            let perPage = columns * rowsPerPage
             for (index, button) in emojiGridButtons.enumerated() {
-                let col = index % columns
-                let row = index / columns
-                button.frame = CGRect(x: CGFloat(col) * cellW, y: CGFloat(row) * cellH, width: cellW, height: cellH)
+                let page = index / perPage
+                let within = index % perPage
+                let col = within % columns
+                let row = within / columns
+                button.frame = CGRect(
+                    x: CGFloat(page) * bounds.width + CGFloat(col) * cellW,
+                    y: CGFloat(row) * cellH, width: cellW, height: cellH)
             }
-            let gridRows = (emojiGridButtons.count + columns - 1) / columns
-            scroll.contentSize = CGSize(width: bounds.width, height: CGFloat(gridRows) * cellH)
+            let pages = max((emojiGridButtons.count + perPage - 1) / perPage, 1)
+            scroll.contentSize = CGSize(width: CGFloat(pages) * bounds.width, height: scroll.frame.height)
             if !emojiCategoryButtons.isEmpty {
                 let barW = bounds.width / CGFloat(emojiCategoryButtons.count)
                 for (index, button) in emojiCategoryButtons.enumerated() {
