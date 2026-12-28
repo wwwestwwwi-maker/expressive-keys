@@ -305,6 +305,18 @@ final class SettingsModel: ObservableObject {
         presets = KeyboardSettings.loadPresets()
         migrateToV04IfNeeded()
         migrateToV10IfNeeded()
+        migrateToV102IfNeeded()
+    }
+
+    private func migrateToV102IfNeeded() {
+        let flag = "v102Migrated"
+        guard !UserDefaults.standard.bool(forKey: flag) else { return }
+        UserDefaults.standard.set(true, forKey: flag)
+        config.showHints = false
+        config.keySpacing = min(config.keySpacing, 3.5)
+        config.rowSpacing = min(config.rowSpacing, 4)
+        config.horizontalMargin = min(config.horizontalMargin, 3)
+        KeyboardSettings.saveConfig(config)
     }
 
     private func migrateToV10IfNeeded() {
