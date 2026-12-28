@@ -537,12 +537,12 @@ final class KeyboardViewController: UIInputViewController {
     private func updateHeightIfNeeded(force: Bool = false) {
         let width = view.bounds.width
         let landscapeFactor: CGFloat = width > 600 ? 0.68 : 1.0
-        let rowHeight = 58 * CGFloat(settings.keyScale) * landscapeFactor
+        let rowHeight = 63 * CGFloat(settings.keyScale) * landscapeFactor
         let spacing = CGFloat(config.rowSpacing)
-        let desired = 6 + toolbarHeight + (toolbarHeight > 0 ? spacing : 0)
+        let desired = 3 + toolbarHeight + (toolbarHeight > 0 ? spacing : 0)
             + CGFloat(rowCount) * rowHeight
             + CGFloat(max(rowCount - 1, 0)) * spacing
-            + 6 + view.safeAreaInsets.bottom
+            + 3 + view.safeAreaInsets.bottom
         guard let constraint = heightConstraint else { return }
         if force || abs(constraint.constant - desired) > 1 {
             constraint.constant = desired
@@ -555,16 +555,17 @@ final class KeyboardViewController: UIInputViewController {
         let margin = CGFloat(config.horizontalMargin)
         let spacing = CGFloat(config.keySpacing)
         let contentHeight = bounds.height - view.safeAreaInsets.bottom
+        view.superview?.backgroundColor = view.backgroundColor
         gradientLayer.frame = bounds
         backgroundImageView.frame = bounds
 
         if toolbarHeight > 0 {
-            layoutRow(toolbarButtons, y: 6, height: toolbarHeight, margin: margin, spacing: spacing, width: bounds.width)
+            layoutRow(toolbarButtons, y: 3, height: toolbarHeight, margin: margin, spacing: spacing, width: bounds.width)
         }
 
         let rowSpacing = CGFloat(config.rowSpacing)
-        let rowsTop: CGFloat = 6 + toolbarHeight + (toolbarHeight > 0 ? rowSpacing : 0)
-        let rowsBottom = contentHeight - 6
+        let rowsTop: CGFloat = 3 + toolbarHeight + (toolbarHeight > 0 ? rowSpacing : 0)
+        let rowsBottom = contentHeight - 3
         let count = max(rowButtons.count, 1)
         let rowHeight = (rowsBottom - rowsTop - rowSpacing * CGFloat(count - 1)) / CGFloat(count)
 
