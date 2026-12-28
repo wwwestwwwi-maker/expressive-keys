@@ -308,6 +308,19 @@ final class SettingsModel: ObservableObject {
         migrateToV102IfNeeded()
         migrateToV103IfNeeded()
         migrateToV104IfNeeded()
+        migrateToV105IfNeeded()
+    }
+
+    private func migrateToV105IfNeeded() {
+        let flag = "v105Migrated"
+        guard !UserDefaults.standard.bool(forKey: flag) else { return }
+        UserDefaults.standard.set(true, forKey: flag)
+        if config.ruRows == ["йцукенгшщз", "фывапролдж", "ячсмитьбю"] {
+            config.ruRows = ["йцукенгшщзх", "фывапролджэ", "ячсмитьбю"]
+        }
+        config.keySpacing = min(config.keySpacing, 2)
+        config.horizontalMargin = min(config.horizontalMargin, 1)
+        KeyboardSettings.saveConfig(config)
     }
 
     private func migrateToV104IfNeeded() {
