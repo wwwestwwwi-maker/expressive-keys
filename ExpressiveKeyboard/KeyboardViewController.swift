@@ -351,7 +351,7 @@ final class KeyboardViewController: UIInputViewController {
         return KeySpec(
             title: hasCustom ? custom : "",
             action: .shift,
-            units: 1.4,
+            units: 1.0,
             style: .accent,
             accessibilityLabel: shiftState == .capsLock ? "Caps Lock включён" : "Shift",
             radiusOverride: 0.34,
@@ -362,14 +362,14 @@ final class KeyboardViewController: UIInputViewController {
     private func deleteSpec() -> KeySpec {
         let custom = config.deleteLabel
         let hasCustom = !custom.isEmpty && custom != "✕" && custom != "⌫"
-        return KeySpec(title: hasCustom ? custom : "", action: .delete, units: 1.4, style: .function,
+        return KeySpec(title: hasCustom ? custom : "", action: .delete, units: 1.0, style: .function,
                 accessibilityLabel: "Стереть", radiusOverride: 0.34,
                 symbol: hasCustom ? nil : "delete.left")
     }
 
     private func bottomRow(leftTitle: String, leftLayer: Layer) -> [KeySpec] {
         var row: [KeySpec] = [
-            KeySpec(title: leftTitle, action: .layer(leftLayer), units: 1.4, style: .function)
+            KeySpec(title: leftTitle, action: .layer(leftLayer), units: 2.0, style: .function)
         ]
         if needsInputModeSwitchKey && config.showGlobeButton {
             row.append(KeySpec(title: "", action: .globe, units: 1.0, style: .function,
@@ -382,16 +382,16 @@ final class KeyboardViewController: UIInputViewController {
         row.append(KeySpec(
             title: config.spaceLabel.isEmpty ? LanguageLayout.by(id: language).nativeName : config.spaceLabel,
             action: .space,
-            units: 4.2,
+            units: 5.0,
             style: .function,
             accessibilityLabel: "Пробел",
             isPill: true
         ))
         if layer == .letters {
-            row.append(KeySpec(title: ".", action: .character("."), units: 0.9,
+            row.append(KeySpec(title: ".", action: .character("."), units: 1.0,
                                alternate: ",", isPill: true))
         }
-        row.append(KeySpec(title: enterTitle, action: .enter, units: 1.5, style: .mint,
+        row.append(KeySpec(title: enterTitle, action: .enter, units: 2.0, style: .mint,
                            accessibilityLabel: "Ввод", radiusOverride: 0.34,
                            symbol: enterTitle.isEmpty ? "return" : nil))
         return row
