@@ -44,6 +44,7 @@ struct KeyboardConfig: Codable, Equatable {
     // Toolbar and buttons visibility
     var toolbarEnabled: Bool = false
     var showHints: Bool = true
+    var enabledLanguages: [String] = ["ru", "en"]
     var showThemeChip: Bool = true
     var showShapeChip: Bool = true
     var showPasteChip: Bool = true
@@ -106,6 +107,7 @@ struct KeyboardConfig: Codable, Equatable {
         pressScale = try container.decodeIfPresent(Double.self, forKey: .pressScale) ?? fallback.pressScale
         toolbarEnabled = try container.decodeIfPresent(Bool.self, forKey: .toolbarEnabled) ?? fallback.toolbarEnabled
         showHints = try container.decodeIfPresent(Bool.self, forKey: .showHints) ?? fallback.showHints
+        enabledLanguages = try container.decodeIfPresent([String].self, forKey: .enabledLanguages) ?? fallback.enabledLanguages
         showThemeChip = try container.decodeIfPresent(Bool.self, forKey: .showThemeChip) ?? fallback.showThemeChip
         showShapeChip = try container.decodeIfPresent(Bool.self, forKey: .showShapeChip) ?? fallback.showShapeChip
         showPasteChip = try container.decodeIfPresent(Bool.self, forKey: .showPasteChip) ?? fallback.showPasteChip
@@ -272,5 +274,51 @@ extension Color {
             Int((green * 255).rounded()),
             Int((blue * 255).rounded())
         )
+    }
+}
+
+
+// MARK: - Language layouts
+
+struct LanguageLayout: Identifiable {
+    let id: String
+    let name: String
+    let nativeName: String
+    let rows: [String]
+    var isCyrillic: Bool { ["ru", "uk", "be"].contains(id) }
+
+    static let all: [LanguageLayout] = [
+        LanguageLayout(id: "ru", name: "Русский", nativeName: "Русский",
+                       rows: ["йцукенгшщзх", "фывапролджэ", "ячсмитьбю"]),
+        LanguageLayout(id: "en", name: "English", nativeName: "English",
+                       rows: ["qwertyuiop", "asdfghjkl", "zxcvbnm"]),
+        LanguageLayout(id: "uk", name: "Українська", nativeName: "Українська",
+                       rows: ["йцукенгшщзх", "фівапролджє", "ячсмитьбю"]),
+        LanguageLayout(id: "be", name: "Беларуская", nativeName: "Беларуская",
+                       rows: ["йцукенгшўзх", "фывапролджэ", "ячсмітьбю"]),
+        LanguageLayout(id: "de", name: "Deutsch", nativeName: "Deutsch",
+                       rows: ["qwertzuiopü", "asdfghjklöä", "yxcvbnm"]),
+        LanguageLayout(id: "fr", name: "Français", nativeName: "Français",
+                       rows: ["azertyuiop", "qsdfghjklm", "wxcvbn"]),
+        LanguageLayout(id: "es", name: "Español", nativeName: "Español",
+                       rows: ["qwertyuiop", "asdfghjklñ", "zxcvbnm"]),
+        LanguageLayout(id: "it", name: "Italiano", nativeName: "Italiano",
+                       rows: ["qwertyuiop", "asdfghjkl", "zxcvbnm"]),
+        LanguageLayout(id: "pt", name: "Português", nativeName: "Português",
+                       rows: ["qwertyuiop", "asdfghjklç", "zxcvbnm"]),
+        LanguageLayout(id: "tr", name: "Türkçe", nativeName: "Türkçe",
+                       rows: ["qwertyuıopğü", "asdfghjklşi", "zxcvbnmöç"]),
+        LanguageLayout(id: "pl", name: "Polski", nativeName: "Polski",
+                       rows: ["qwertyuiop", "asdfghjkl", "zxcvbnm"])
+    ]
+
+    static func by(id: String) -> LanguageLayout {
+        all.first(where: { $0.id == id }) ?? all[0]
+    }
+
+    /// Enabled layouts in catalog order; never empty.
+    static func enabled(from ids: [String]) -> [LanguageLayout] {
+        let list = all.filter { ids.contains($0.id) }
+        return list.isEmpty ? [all[0], all[1]] : list
     }
 }
