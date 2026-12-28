@@ -306,6 +306,17 @@ final class SettingsModel: ObservableObject {
         migrateToV04IfNeeded()
         migrateToV10IfNeeded()
         migrateToV102IfNeeded()
+        migrateToV103IfNeeded()
+    }
+
+    private func migrateToV103IfNeeded() {
+        let flag = "v103Migrated"
+        guard !UserDefaults.standard.bool(forKey: flag) else { return }
+        UserDefaults.standard.set(true, forKey: flag)
+        if config.ruRows == ["йцукенгшщзх", "фывапролджэ", "ячсмитьбю"] {
+            config.ruRows = ["йцукенгшщз", "фывапролдж", "ячсмитьбю"]
+        }
+        KeyboardSettings.saveConfig(config)
     }
 
     private func migrateToV102IfNeeded() {
