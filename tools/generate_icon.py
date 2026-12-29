@@ -49,42 +49,29 @@ def stroke_rounded_rect(x0, y0, x1, y1, radius, color, width=4):
                 blend(x, y, color)
 
 
-# Gradient background: violet -> magenta
-row = bytearray()
-for x in range(S):
-    t = x / S
-    row += bytes((int(103 + 152 * t * 0.55), int(80 + 27 * t * 0.35), int(164 - 4 * t)))
+# Minimalist icon: near-black background, a small grid of slate keys
+# and one mint space pill. Nothing else.
+BG = (16, 18, 22)
+KEY = (62, 72, 88)
+MINT = (126, 224, 178)
 for y in range(S):
-    img[y * S * 3:(y + 1) * S * 3] = row
+    img[y * S * 3:(y + 1) * S * 3] = bytes(BG) * S
 
-# Expressive blobs
-fill_ellipse(900, 80, 340, 340, (255, 216, 228), 0.85)
-fill_ellipse(30, 950, 330, 330, (234, 221, 255), 0.8)
-fill_ellipse(930, 930, 210, 210, (255, 180, 84), 0.85)
+# 3 x 2 grid of keys
+key_w, key_h, gap = 190, 150, 44
+grid_w = key_w * 3 + gap * 2
+x0 = (S - grid_w) // 2
+y0 = 252
+for row in range(2):
+    for col in range(3):
+        x = x0 + col * (key_w + gap)
+        y = y0 + row * (key_h + gap)
+        fill_rounded_rect(x, y, x + key_w, y + key_h, 48, KEY)
 
-# Keyboard card
-fill_rounded_rect(100, 210, 924, 830, 110, (254, 247, 255))
-
-# Keys
-rows = [(285, 5), (425, 4), (565, 4)]
-for ri, (y, n) in enumerate(rows):
-    margin, gap = 165, 28
-    w = (S - 2 * margin - gap * (n - 1)) // n
-    x = margin + (42 if ri == 1 else 0)
-    for ci in range(n):
-        fill = (255, 255, 255)
-        if ri == 0 and ci == 4:
-            fill = (169, 62, 38)
-        if ri == 2 and ci == 0:
-            fill = (232, 222, 248)
-        if ri == 2 and ci == n - 1:
-            fill = (103, 80, 164)
-        fill_rounded_rect(x, y, x + w, y + 105, 52, fill)
-        stroke_rounded_rect(x, y, x + w, y + 105, 52, (220, 210, 235))
-        x += w + gap
-
-# Space pill
-fill_rounded_rect(280, 705, 744, 775, 35, (232, 222, 248))
+# Mint space pill under the grid
+pill_w = grid_w
+pill_y = y0 + 2 * (key_h + gap)
+fill_rounded_rect(x0, pill_y, x0 + pill_w, pill_y + 110, 55, MINT)
 
 
 def chunk(tag, data):
